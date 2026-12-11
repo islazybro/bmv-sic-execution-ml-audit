@@ -1,0 +1,278 @@
+{
+  "backtest": {
+    "ewma_lambda": 0.94,
+    "oos_days": 559,
+    "results": {
+      "ewma_094_95pct": {
+        "alpha": 0.05,
+        "christoffersen_cc": {
+          "lr_cc": 2.038706751104087,
+          "p_value": 0.3608281850800062,
+          "reject_5pct": false
+        },
+        "christoffersen_ind": {
+          "lr_ind": 0.05572436976916606,
+          "p_value": 0.8133860363258969,
+          "pi0": 0.037243947858473,
+          "pi1": 0.047619047619047616,
+          "reject_5pct": false,
+          "transitions": {
+            "n00": 517,
+            "n01": 20,
+            "n10": 20,
+            "n11": 1
+          }
+        },
+        "confidence": 0.95,
+        "kupiec_uc": {
+          "exceptions": 21,
+          "expected_exceptions": 27.950000000000003,
+          "lr_uc": 1.9829823813349208,
+          "n_obs": 559,
+          "nominal_alpha": 0.05,
+          "observed_rate": 0.03756708407871199,
+          "p_value": 0.15907657137217235,
+          "reject_5pct": false
+        },
+        "mean_es_pct": 1.5853331981122103,
+        "mean_var_pct": 1.2641803800076787,
+        "oos_days": 559,
+        "oos_end_date": "2026-11-11",
+        "oos_start_date": "2024-02-13",
+        "predicted_es_over_var": 1.2540403435960465,
+        "tail_severity_on_exceptions": {
+          "mean_es_pred_on_exc_days_pct": 1.4956845864395834,
+          "mean_realized_loss_pct": 1.704480655299244,
+          "mean_var_on_exc_days_pct": 1.1926925589575574,
+          "realized_loss_over_es_pred": 1.1395989975110268,
+          "realized_loss_over_var": 1.4291031184004384
+        },
+        "trailing_250d": {
+          "basel_zone": null,
+          "end_date": "2026-11-11",
+          "exceptions": 9,
+          "expected_exceptions": 12.5,
+          "kupiec_p_value": 0.2860215215735452,
+          "start_date": "2025-09-17",
+          "window_days": 250
+        }
+      },
+      "ewma_094_99pct": {
+        "alpha": 0.01,
+        "christoffersen_cc": {
+          "lr_cc": 3.694372659610792,
+          "p_value": 0.15768020282900375,
+          "reject_5pct": false
+        },
+        "christoffersen_ind": {
+          "lr_ind": 2.768466207254434,
+          "p_value": 0.09613824136577018,
+          "pi0": 0.012727272727272728,
+          "pi1": 0.125,
+          "reject_5pct": false,
+          "transitions": {
+            "n00": 543,
+            "n01": 7,
+            "n10": 7,
+            "n11": 1
+          }
+        },
+        "confidence": 0.99,
+        "kupiec_uc": {
+          "exceptions": 8,
+          "expected_exceptions": 5.59,
+          "lr_uc": 0.925906452356358,
+          "n_obs": 559,
+          "nominal_alpha": 0.01,
+          "observed_rate": 0.014311270125223614,
+          "p_value": 0.33592889485904465,
+          "reject_5pct": false
+        },
+        "mean_es_pct": 2.0483959609969826,
+        "mean_var_pct": 1.7879544363382867,
+        "oos_days": 559,
+        "oos_end_date": "2026-11-11",
+        "oos_start_date": "2024-02-13",
+        "predicted_es_over_var": 1.1456645199483257,
+        "tail_severity_on_exceptions": {
+          "mean_es_pred_on_exc_days_pct": 1.8346496698461292,
+          "mean_realized_loss_pct": 2.23858856828852,
+          "mean_var_on_exc_days_pct": 1.6013847316567673,
+          "realized_loss_over_es_pred": 1.2201722242024924,
+          "realized_loss_over_var": 1.3979080254952296
+        },
+        "trailing_250d": {
+          "basel_zone": "GREEN",
+          "end_date": "2026-11-11",
+          "exceptions": 3,
+          "expected_exceptions": 2.5,
+          "kupiec_p_value": 0.75798832137329,
+          "start_date": "2025-09-17",
+          "window_days": 250
+        }
+      },
+      "historical_250d_95pct": {
+        "alpha": 0.05,
+        "christoffersen_cc": {
+          "lr_cc": 1.410529116689787,
+          "p_value": 0.49397787099962,
+          "reject_5pct": false
+        },
+        "christoffersen_ind": {
+          "lr_ind": 0.7946629433915291,
+          "p_value": 0.3726938675852096,
+          "pi0": 0.04119850187265917,
+          "pi1": 0.08333333333333333,
+          "reject_5pct": false,
+          "transitions": {
+            "n00": 512,
+            "n01": 22,
+            "n10": 22,
+            "n11": 2
+          }
+        },
+        "confidence": 0.95,
+        "kupiec_uc": {
+          "exceptions": 24,
+          "expected_exceptions": 27.950000000000003,
+          "lr_uc": 0.615866173298258,
+          "n_obs": 559,
+          "nominal_alpha": 0.05,
+          "observed_rate": 0.04293381037567084,
+          "p_value": 0.4325876028490906,
+          "reject_5pct": false
+        },
+        "mean_es_pct": 1.6622918955542503,
+        "mean_var_pct": 1.0929191801815268,
+        "oos_days": 559,
+        "oos_end_date": "2026-11-11",
+        "oos_start_date": "2024-02-13",
+        "predicted_es_over_var": 1.5067795301388556,
+        "tail_severity_on_exceptions": {
+          "mean_es_pred_on_exc_days_pct": 1.584124042919219,
+          "mean_realized_loss_pct": 1.7654645262237076,
+          "mean_var_on_exc_days_pct": 1.0417575915864845,
+          "realized_loss_over_es_pred": 1.1144736639249002,
+          "realized_loss_over_var": 1.694698018504569
+        },
+        "trailing_250d": {
+          "basel_zone": null,
+          "end_date": "2026-11-11",
+          "exceptions": 8,
+          "expected_exceptions": 12.5,
+          "kupiec_p_value": 0.16322015045707433,
+          "start_date": "2025-09-17",
+          "window_days": 250
+        }
+      },
+      "historical_250d_99pct": {
+        "alpha": 0.01,
+        "christoffersen_cc": {
+          "lr_cc": 4.786591668585061,
+          "p_value": 0.09132818474168326,
+          "reject_5pct": false
+        },
+        "christoffersen_ind": {
+          "lr_ind": 1.9392395317339606,
+          "p_value": 0.16375112834844652,
+          "pi0": 0.016423357664233577,
+          "pi1": 0.1,
+          "reject_5pct": false,
+          "transitions": {
+            "n00": 539,
+            "n01": 9,
+            "n10": 9,
+            "n11": 1
+          }
+        },
+        "confidence": 0.99,
+        "kupiec_uc": {
+          "exceptions": 10,
+          "expected_exceptions": 5.59,
+          "lr_uc": 2.8473521368511,
+          "n_obs": 559,
+          "nominal_alpha": 0.01,
+          "observed_rate": 0.017889087656529516,
+          "p_value": 0.09152456344453622,
+          "reject_5pct": false
+        },
+        "mean_es_pct": 2.6372409023452623,
+        "mean_var_pct": 2.0119970256911555,
+        "oos_days": 559,
+        "oos_end_date": "2026-11-11",
+        "oos_start_date": "2024-02-13",
+        "predicted_es_over_var": 1.2728229908782571,
+        "tail_severity_on_exceptions": {
+          "mean_es_pred_on_exc_days_pct": 1.9613512051823885,
+          "mean_realized_loss_pct": 2.3620763448993904,
+          "mean_var_on_exc_days_pct": 1.5547247324862277,
+          "realized_loss_over_es_pred": 1.2043107520255343,
+          "realized_loss_over_var": 1.5192891034299634
+        },
+        "trailing_250d": {
+          "basel_zone": "GREEN",
+          "end_date": "2026-11-11",
+          "exceptions": 2,
+          "expected_exceptions": 2.5,
+          "kupiec_p_value": 0.7419327009526281,
+          "start_date": "2025-09-17",
+          "window_days": 250
+        }
+      }
+    },
+    "total_return_days": 809,
+    "window_days": 250
+  },
+  "case_study": "CASE_2_VAR_CVAR_FIXED_PORTFOLIO_BACKTEST",
+  "caveats": [
+    "HYPOTHETICAL_FIXED_WEIGHT_RETROSPECTIVE_PORTFOLIO",
+    "SURVIVOR_BIASED_CONTEST_UNIVERSE_2022_2026_MOSTLY_BULL_REGIME",
+    "LOW_STATISTICAL_POWER_AT_99PCT_IN_250D_WINDOW_EXPECTED_2_5_EXCEPTIONS"
+  ],
+  "confidence_levels": [
+    0.95,
+    0.99
+  ],
+  "portfolio_spec": {
+    "cash_treatment": "Evaluated as 100% invested risky equity sleeve (conservative vs ~17% contest cash buffer).",
+    "excluded_for_short_post_rename_history": [
+      {
+        "cost_share_pct": 0.7704603507764609,
+        "note": "Renamed from ALFAA on 2025-12-17 (202 bars); excluded to avoid unspliced rename artifacts.",
+        "ticker": "SIGMAF A"
+      }
+    ],
+    "fixed_weights_renormalized": {
+      "AAPL": 0.073668,
+      "ABBV": 0.070783,
+      "AC": 0.003754,
+      "BRKB": 0.066371,
+      "FIBRAMQ 12": 0.098853,
+      "JPM": 0.087061,
+      "KO": 0.06666,
+      "KOF UBL": 0.087431,
+      "MA": 0.062025,
+      "MSFT": 0.069289,
+      "PINFRA": 0.104764,
+      "TX": 0.061318,
+      "V": 0.065156,
+      "XOM": 0.082866
+    },
+    "included_cost_share_of_15_equities": 0.9922953964922353,
+    "included_equities": 14
+  },
+  "predeclared_models": [
+    "historical_250d",
+    "ewma_094"
+  ],
+  "sample_window": {
+    "annualized_return_pct": 23.72,
+    "annualized_vol_pct": 12.94,
+    "first_return_date": "2022-11-15",
+    "last_return_date": "2026-11-11",
+    "price_sessions_common": 810,
+    "return_sessions": 809,
+    "worst_daily_date": "2025-04-07",
+    "worst_daily_return_pct": -4.52
+  }
+}

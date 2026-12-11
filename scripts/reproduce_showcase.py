@@ -96,6 +96,20 @@ def verify_sealed_findings() -> tuple[dict, dict, dict]:
             f"[4. Replay]   CLI synthetic-backtest OK (common_windows={live_cs['common_windows']}, "
             f"order_preserved={live_preserved}/16)"
         )
+
+    # Case 2 aggregate VaR/CVaR summary + causal synthetic suite verification
+    from reto_quant_v2.var_backtest import run_var_cvar_suite
+    import numpy as np
+    c2 = json.loads((ART / "case2-var-cvar-backtest-summary.json").read_text(encoding="utf-8"))
+    e99 = c2["backtest"]["results"]["ewma_094_99pct"]
+    h99 = c2["backtest"]["results"]["historical_250d_99pct"]
+    assert e99["oos_days"] == 559 and h99["trailing_250d"]["basel_zone"] == "GREEN"
+    syn_var = run_var_cvar_suite(np.random.default_rng(2026).normal(0.0, 0.01, size=400), window=250, lam=0.94)
+    assert syn_var["oos_days"] == 150
+    print(
+        f"[5. VaR/CVaR] Caso 2 OK (n={e99['oos_days']} OOS: Hist99={h99['kupiec_uc']['exceptions']}/5.59, "
+        f"EWMA99={e99['kupiec_uc']['exceptions']}/5.59, Basilea 250d={e99['trailing_250d']['basel_zone']}; suite sintética OK)"
+    )
     return v1, be, cs
 
 

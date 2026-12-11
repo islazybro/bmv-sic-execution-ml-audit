@@ -40,6 +40,13 @@ Sobre un panel causal de **`809` sesiones × `195` emisoras (`15 nov 2022 – 11
 
 ---
 
+## Estudios de caso (Riesgos de mercado y control operativo)
+
+- **[Caso 1 · `FIBRAMQ 12` y el falso disparo de stop intradía](case_studies/01_fibramq12_stop_intradia.md)** *(lección de proceso)*: caída intradía de `-13.11%` (`$38.23`) el `06 nov 2026` tras OPA (`98.12%` de aceptación) frente a cierre en `$44.00`; impacto contrafactual de `~$10,483 MXN` (~`105 bps` de NAV) y los dos controles nacidos (stops solo al cierre + filtro de eventos corporativos binarios).
+- **[Caso 2 · Backtest VaR/CVaR de cartera fija de 14 emisoras](case_studies/02_backtest_var_cvar.md)** *(diagnóstico de riesgo de mercado, `n = 559` días OOS `feb 2024 – nov 2026`)*: comparación causal de Simulación Histórica (`250d`) vs. EWMA Normal (`λ = 0.94`) al `95%` y `99%` con pruebas de **Kupiec**, **Christoffersen**, **semáforo de Basilea** (`VERDE` en los últimos `250d`) y severidad de colas **ES/VaR** (`+20%` a `+22%` de subestimación en excepciones al 99%, más advertencia de baja potencia en ventanas de 250 días).
+
+---
+
 ## Reproducción en un solo comando
 
 ```powershell
