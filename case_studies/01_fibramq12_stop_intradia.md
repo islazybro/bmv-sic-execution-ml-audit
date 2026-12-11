@@ -8,7 +8,7 @@
 
 | Concepto | Dato | Detalle |
 |---|---|---|
-| Posición en cartera | `1,803` CBFIs (`FIBRAMQ 12`) | Costo neto de compra `$81,415.58 MXN` (`$45.16` promedio, ya incluye comisión+IVA de entrada; `≈ 9.8%` de mi cartera accionaria invertida y `≈ 8.1%` del capital inicial de `$1,000,000`) |
+| Posición en cartera | `1,803` CBFIs (`FIBRAMQ 12`) | Costo neto total `$81,415.58 MXN` (costo promedio con comisión de entrada: `$45.16 MXN` por CBFI; `≈ $45.10` sin comisión; `≈ 9.8%` de mi cartera accionaria invertida y `≈ 8.1%` del capital inicial de `$1,000,000`) |
 | Contexto corporativo (2.ª OPA) | `98.12%` de aceptación | Aviso público BMV (`03 nov 2026`): oferta en efectivo a `$44.00 MXN`; flotante residual aritmético de `1.88%`, con riesgo de cancelación o desliste |
 | Mínimo intradía de barra de mercado (`06 nov 2026`) | **`$38.30 MXN`** | Caída intradía de **`-12.95%`** frente a `$44.00` (cruce por debajo del umbral de alerta previa de `$41.88`) |
 | Cierre del mismo día (`06 nov 2026`) | **`$44.00 MXN`** | Volumen de la sesión: `3,825,248` títulos; la caída intradía se revirtió por completo antes del cierre |

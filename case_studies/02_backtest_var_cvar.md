@@ -1,5 +1,10 @@
 # Caso 2 · Backtest de VaR y CVaR (Histórico 250d vs. EWMA `λ = 0.94`)
 
+**Resumen en tres puntos (`n = 559` días fuera de muestra, `feb 2024 – nov 2026`):**
+1. **Al `95%`**, las excepciones observadas (`24` en Histórico y `21` en EWMA frente a `27.95` esperadas) resultan ligeramente conservadoras.
+2. **Al `99%`**, ambos modelos presentan subcobertura (`10` y `8` rupturas frente a `5.59` esperadas) y picos de `8` y `6` excepciones en ventanas móviles de `250` días.
+3. **En ambos niveles**, cuando el VaR se rompe, las pérdidas reales son más severas que el Expected Shortfall pronosticado (`+11.4%` a `+14.0%` al `95%`; `≈ +20%` a `+22%` como orden de magnitud al `99%`).
+
 > **Pre-declaración y supuestos:** Antes de correr las pruebas se fijó una cartera hipotética de **pesos constantes** (equivalente a rebalanceo diario implícito) basada en la composición de cierre de **14 de las 15 emisoras accionarias** del Reto Actinver 2026 con historial común completo (`14 nov 2022 – 11 nov 2026`, `99.23%` del capital accionario invertido; se excluye `SIGMAF A` [`0.77%`], renombrada desde `ALFAA` el `17 dic 2025` con solo `202` sesiones, para no empalmar series sin auditoría). La evaluación corre al `100%` invertido en acciones, sin el colchón de `≈ 17%` de caja del concurso (incluir esa caja escalaría el VaR y el ES totales por `≈ 0.83×`). Se comparan dos modelos estrictamente causales con ventana inicial `W = 250` —**Simulación Histórica (250d)** y **RiskMetrics EWMA Normal (`λ = 0.94`)**— a niveles `95%` y `99%`.
 >
 > **Sesgo de selección:** las 14 emisoras son activos sobrevivientes elegidos retrospectivamente en un periodo mayormente alcista; por ello, la cola izquierda real de una estrategia prospectiva probablemente sea **más severa** que la medida aquí.
