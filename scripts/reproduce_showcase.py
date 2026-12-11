@@ -16,9 +16,6 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from reto_quant_v2.cli import main as cli_main
-from reto_quant_v2.friction_report import render
-
 ART = ROOT / "artifacts"
 FIG = ROOT / "figures"
 
@@ -74,6 +71,8 @@ def verify_sealed_findings() -> tuple[dict, dict, dict]:
     print(f"[3. Costos]   Orden relativo preservado en {preserved}/{len(cs['scenarios'])} escenarios (piso/p50/p75/p90)")
 
     # Verify deterministic markdown renderer matches archived report logic without touching artifacts
+    from reto_quant_v2.cli import main as cli_main
+    from reto_quant_v2.friction_report import render
     rendered = render(v1, be)
     assert "13/18 = 72.22%" in rendered and "EXPLORATORY" in rendered
 
@@ -134,8 +133,8 @@ def rebuild_figures(v1: dict, be: dict, cs: dict) -> None:
     ax2.errorbar([0, 1], rates, yerr=[[rates[0] - lo1 * 100, rates[1] - lo2 * 100], [hi1 * 100 - rates[0], hi2 * 100 - rates[1]]], fmt="none", ecolor="#0f172a", elinewidth=1.6, capsize=6)
     ax2.set_xticks([0, 1]); ax2.set_xticklabels(["BMV Local\n(7 / 59)", "SIC MXN\n(20 / 75)"]); ax2.set_ylabel("Tasa MISSING_SIDE_NO_FILL (%)"); ax2.set_ylim(0, 45)
     ax2.set_title("B. Riesgo de punta ausente (IC Wilson 95%)", fontsize=10.5, fontweight="bold"); style(ax2)
-    fig.suptitle("Evidencia empírica de fricción y liquidez · BMV Local vs. SIC (07–13 nov 2026)", fontsize=12, fontweight="bold", y=0.98)
-    fig.tight_layout(rect=[0, 0, 1, 0.94]); fig.savefig(FIG / "01_friccion_spreads_y_censura.png", dpi=180); plt.close(fig)
+    fig.suptitle("Evidencia empírica de fricción · BMV Local vs. SIC (n = 134 lecturas / 107 bilaterales, 07–13 nov 2026)", fontsize=11.5, fontweight="bold", y=0.98)
+    fig.tight_layout(rect=[0, 0, 1, 0.94]); fig.savefig(FIG / "01_friccion_spreads_y_censura.png", dpi=180, metadata={"Software": None}); plt.close(fig)
 
     # Chart 2: Null calibration & MDIC
     ml = be["ml_null_and_mdic"]
@@ -156,8 +155,8 @@ def rebuild_figures(v1: dict, be: dict, cs: dict) -> None:
     ax2.axhline(0, color="#0f172a", linewidth=0.9); ax2.axhline(mdic, color="#d97706", linestyle="--", linewidth=1.1)
     ax2.set_xticks([0, 1, 2]); ax2.set_xticklabels(["IC observado", "MDIC (80%)", "Señal inyectada"], fontsize=8.5); ax2.set_ylabel("IC (Spearman)"); ax2.set_ylim(-0.025, 0.125)
     ax2.set_title("B. Potencia estadística (MDIC)", fontsize=10.5, fontweight="bold"); style(ax2)
-    fig.suptitle("Bloque E · Control anti-fuga, prueba nula (809 × 195) y potencia estadística", fontsize=12, fontweight="bold", y=0.98)
-    fig.tight_layout(rect=[0, 0, 1, 0.94]); fig.savefig(FIG / "02_prueba_nula_ml_y_mdic.png", dpi=180); plt.close(fig)
+    fig.suptitle("Bloque E · Prueba nula y MDIC (809 sesiones × 195 emisoras, nov 2022–nov 2026, 51 cortes OOS, B = 200)", fontsize=11.2, fontweight="bold", y=0.98)
+    fig.tight_layout(rect=[0, 0, 1, 0.94]); fig.savefig(FIG / "02_prueba_nula_ml_y_mdic.png", dpi=180, metadata={"Software": None}); plt.close(fig)
 
     # Chart 3: Cost sensitivity
     sc = cs["scenarios"]
@@ -168,16 +167,23 @@ def rebuild_figures(v1: dict, be: dict, cs: dict) -> None:
     ax.plot(x, [s["mean_net_returns"]["ml"] * 100 for s in sc], marker="^", linewidth=1.6, linestyle="--", color="#0f766e", label="ML (abstención → igual a Kappa Zero)")
     ax.axhline(0.0, color="#64748b", linestyle=":", linewidth=1.0)
     ax.set_xticks(x); ax.set_xticklabels([f"L:{s['full_spread_levels']['Local']}\nS:{s['full_spread_levels']['SIC']}" for s in sc], fontsize=7.5)
-    ax.set_ylabel("Retorno neto medio (%)"); ax.set_title("Sensibilidad a costos de ejecución en 16 escenarios — Orden 100% preservado", fontsize=11, fontweight="bold")
+    ax.set_ylabel("Retorno neto medio (%)"); ax.set_title("Verificación mecánica de costos en 16 escenarios (12 ventanas sintéticas — no resultado de mercado)", fontsize=10.8, fontweight="bold")
     ax.legend(frameon=True, facecolor="white", edgecolor="#e2e8f0", fontsize=8.8, loc="center left", bbox_to_anchor=(0.01, 0.54)); style(ax)
-    fig.tight_layout(); fig.savefig(FIG / "03_sensibilidad_costos_16_escenarios.png", dpi=180); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIG / "03_sensibilidad_costos_16_escenarios.png", dpi=180, metadata={"Software": None}); plt.close(fig)
     print(f"[5. Figures]  Regenerated 3 PNGs into {FIG}")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild-figures", action="store_true", help="Regenerate figures/*.png (requires matplotlib).")
+    parser.add_argument("--figures-only", action="store_true", help="Only regenerate figures/*.png from sealed artifacts.")
     args = parser.parse_args()
+    if args.figures_only:
+        v1 = json.loads((ART / "friction-execution-v1-report.json").read_text(encoding="utf-8"))
+        be = json.loads((ART / "block-e-null-ppc-v1-report.json").read_text(encoding="utf-8"))
+        cs = json.loads((ART / "friction-v11-cost-sensitivity.json").read_text(encoding="utf-8"))
+        rebuild_figures(v1, be, cs)
+        return 0
     v1, be, cs = verify_sealed_findings()
     if args.rebuild_figures:
         rebuild_figures(v1, be, cs)

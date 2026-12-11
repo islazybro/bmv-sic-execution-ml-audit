@@ -18,9 +18,8 @@ from reto_quant_v2.fundamental import FundamentalSignal, fundamental_mean, shrin
 from reto_quant_v2.optimizer import net_return, stop_gate
 from reto_quant_v2.panel import PointInTimePanel
 from reto_quant_v2.risk import fit_future, har_variance
-from reto_quant_v2.rivals import abc_update, q3
-from reto_quant_v2.rivals_posterior import posterior_q3
-from reto_quant_v2.shadow import canonical
+from reto_quant_v2.rivals import q3
+from reto_quant_v2.io_utils import canonical
 from reto_quant_v2.spreads import _v1_descriptive_estimator, abdi_ranaldo, corwin_schultz, spread_estimator
 
 
@@ -197,27 +196,6 @@ def test_predicted_friction_filters_candidates_before_scenarios(rolling_inputs,b
     assert "S02" in result["risk_tickers"] and result["friction"]["excluded"]==["S01"]
 
 
-def test_independent_processes_and_prefix_seal(tmp_path):
-    run = lambda *a:subprocess.run(
-        [sys.executable,"-B","-m","reto_quant_v2.cli",*map(str,a)],capture_output=True,check=False,
-        env=os.environ | {"OPENBLAS_NUM_THREADS":"2","OMP_NUM_THREADS":"2","PYTHONHASHSEED":"random"})
-    f, f2 = tmp_path/"fixture.json",tmp_path/"changed.json"
-    assert run("make-fixture","--out",f).returncode==0
-    doc = json.loads(f.read_bytes())
-    as_of = doc["dates"][139]
-    longer = snapshot(251)
-    assert doc["returns"][:140]==longer["returns"][:140]
-    longer["returns"][140]=["future payload intentionally excluded"]
-    f2.write_bytes(canonical(longer))
-    a,b = (tmp_path/n for n in ("a","b"))
-    p,q = (run("shadow-run","--input",x,"--as-of",as_of,"--out",y,"--scenarios",48)
-           for x,y in ((f,a),(f2,b)))
-    assert p.returncode==q.returncode==2 and p.stdout==q.stdout and not p.stderr and not q.stderr
-    for name in ("forecast_commit.json","holdout_journal.jsonl"):
-        assert (a/name).read_bytes()==(b/name).read_bytes() and sha(a/name)==sha(b/name)
-    assert "INSUFFICIENT_POWER" in json.loads(p.stdout)["stop_codes"]
-
-
 def test_risk_models_preserve_calendar_gaps():
     sample = np.linspace(.001,.02,60)[:,None]
     sample[2::3] = np.nan
@@ -277,22 +255,6 @@ def test_friction_is_lagged_and_calibrated_out_of_sample():
     scores = a.evaluate(range(50,65))
     assert scores["matches"]==15*12
     assert scores["brier"]<.25 and scores["log_loss"]<np.log(2)
-
-
-def test_abc_conditioning_is_reproducible_and_keeps_family_parameters():
-    families = config("rivals")
-    fields = [{"market_factor":m,"returns":(m + np.linspace(-.1,.1,80)).tolist()} for m in (-.04,0,.05)]
-    with pytest.raises(ValueError,match="INSUFFICIENT_CONDITIONED_RIVAL_FIELDS"):
-        abc_update(fields[:1],families,[1]*len(families),123)
-    before = canonical(families)
-    a,b = [abc_update(fields,families,[1]*len(families),123,draws=30,keep=5) for _ in range(2)]
-    assert a.mixes.tobytes()==b.mixes.tobytes() and a.distances.tobytes()==b.distances.tobytes()
-    np.testing.assert_allclose(a.mixes.sum(axis=1),1.)
-    thresholds = posterior_q3(np.array([-.05,.01,.05]),80,families,a,112,4)
-    assert thresholds.shape==(5,3) and canonical(families)==before
-    for mix,out in zip(a.mixes,thresholds,strict=True):
-        expected = q3(np.array([-.05,.01,.05]),80,[dict(f,mass=m) for f,m in zip(families,mix,strict=True)],112,4)
-        np.testing.assert_array_equal(out,expected)
 
 
 def test_ohlc_estimators_gap_and_local_calibration():

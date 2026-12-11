@@ -12,8 +12,8 @@ from .fundamental import FundamentalSignal
 from .optimizer import intra_tournament, net_return, select, stop_gate
 from .panel import FixturePanel, PointInTimePanel
 from .risk import covariance, fit_future, min_variance
-from .rivals_posterior import posterior_q3
-from .shadow import canonical, digest
+from .rivals import q3
+from .io_utils import canonical, digest
 
 
 @dataclass(frozen=True)
@@ -64,7 +64,7 @@ class RollingTournamentBacktester:
 
     def threshold(self,terminal,seed):
         market = np.mean(terminal-1,axis=1)
-        return posterior_q3(market,self.entrants,self.families,self.posterior,seed,self.rules["nu"])
+        return q3(market,self.entrants,self.families,seed,self.rules["nu"])[None,:]
 
     @lru_cache(maxsize=512)
     def state(self,panel,i,end,first=0):

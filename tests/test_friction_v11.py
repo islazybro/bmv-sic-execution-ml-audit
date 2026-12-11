@@ -165,16 +165,11 @@ def test_report_is_data_driven_and_does_not_change_sealed_inputs(tmp_path):
     e["ml_null_and_mdic"]["models"]["ridge_interactions_huber"]["mdic_80pct_power_alpha05"] = .1234
     assert "~0.123" in render(audit,e)
 
-def test_locked_protocol_and_rejected_shadow(tmp_path, capsys):
+def test_locked_protocol_hash_intact():
     from hashlib import sha256
     from reto_quant_v2.friction_evidence import V1_1_SHA256
     receipt = json.loads((ROOT/"artifacts/preregistro-friccion-v1_1.sha256.json").read_bytes())
     assert sha256((ROOT/receipt["path"]).read_bytes()).hexdigest() == receipt["sha256"] == V1_1_SHA256
-    source = tmp_path / "real.json"
-    source.write_text('{"data_kind":"LICENSED_RESEARCH"}')
-    assert main(["shadow-run","--input",str(source),"--out",str(tmp_path/"orders")]) == 2
-    assert "REAL_SHADOW_PROVIDER_PENDING_PHASE_2" in capsys.readouterr().err
-    assert not (tmp_path/"orders").exists()
 
 
 def test_all_audit_subcommands_discoverable():

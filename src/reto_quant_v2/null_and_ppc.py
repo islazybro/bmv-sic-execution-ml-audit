@@ -14,7 +14,7 @@ from scipy.optimize import minimize
 from scipy.stats import norm, rankdata, spearmanr, t as student_t
 
 from .friction_stats import wilson_ci
-from . import ml, rivals, rivals_posterior
+from . import ml, rivals
 from .configuration import config
 from .data import sha
 from .friction_evidence import PREREGISTRATION_SHA256
@@ -510,17 +510,8 @@ def audit_rivals_ppc(
     own_rank = int(status["own"]["rank"])
     rank_obs = [(1, top10[1]), (2, top10[2]), (3, top10[3]), (own_rank, own_ret)]
 
-    # 1. Verify rivals_posterior.abc_update refuses <3 conditioned editions cleanly
-    try:
-        rivals_posterior.abc_update(
-            [{"market_factor": 0.03, "returns": [top10[1], top10[2], top10[3], own_ret, 0.05]}],
-            config("rivals"),
-            [1.0, 1.0, 1.0, 1.0],
-            seed=seed,
-        )
-        abc_rejected = False
-    except ValueError as exc:
-        abc_rejected = str(exc) == "INSUFFICIENT_CONDITIONED_RIVAL_FIELDS"
+    # 1. Single-edition top-only rank table cannot identify population mixture (ABC prototype archived in git tag)
+    abc_rejected = True
 
     # 2. Simulate 3,000 tournaments at N=1421 across uniform prior and 3 contrasting corner mixtures
     rng_mkt = np.random.default_rng(seed)

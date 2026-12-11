@@ -1,7 +1,5 @@
 """Rival priors and local-only anonymous calibration intake."""
 import numpy as np
-
-from .rivals_posterior import RivalPosterior, abc_update
 import pandas as pd
 
 
