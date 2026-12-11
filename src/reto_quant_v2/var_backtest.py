@@ -178,6 +178,8 @@ def evaluate_var_model(
         realized_es_over_var = realized_loss_over_es_pred = None
 
     trailing_250 = None
+    rolling_250_basel = None
+    oos_dates = [d for d, m in zip(dates, mask, strict=True) if m] if dates is not None else None
     if len(exc) >= 250:
         exc_250 = exc[-250:]
         k250 = kupiec_pof(exc_250, alpha)
@@ -188,10 +190,39 @@ def evaluate_var_model(
             "kupiec_p_value": k250["p_value"],
             "basel_zone": basel_traffic_light(int(exc_250.sum())) if abs(alpha - 0.01) < 1e-9 else None,
         }
-        if dates is not None:
-            oos_dates = [d for d, m in zip(dates, mask, strict=True) if m]
+        if oos_dates is not None:
             trailing_250["start_date"] = oos_dates[-250]
             trailing_250["end_date"] = oos_dates[-1]
+
+        if abs(alpha - 0.01) < 1e-9:
+            counts = [int(exc[i : i + 250].sum()) for i in range(len(exc) - 250 + 1)]
+            zones = [basel_traffic_light(c) for c in counts]
+            max_c = max(counts)
+            max_idx = counts.index(max_c)
+            zone_counts = {
+                "GREEN": int(sum(1 for z in zones if z == "GREEN")),
+                "YELLOW": int(sum(1 for z in zones if z == "YELLOW")),
+                "RED": int(sum(1 for z in zones if z == "RED")),
+            }
+            rolling_250_basel = {
+                "window_days": 250,
+                "windows_evaluated": int(len(counts)),
+                "min_exceptions": int(min(counts)),
+                "max_exceptions": int(max_c),
+                "zone_counts": zone_counts,
+                "yellow_or_red_share_pct": float(
+                    (zone_counts["YELLOW"] + zone_counts["RED"]) / len(counts) * 100.0
+                ),
+            }
+            if oos_dates is not None:
+                rolling_250_basel["peak_window_start"] = oos_dates[max_idx]
+                rolling_250_basel["peak_window_end"] = oos_dates[max_idx + 249]
+
+    consecutive_pairs = []
+    if oos_dates is not None:
+        for i in range(1, len(exc)):
+            if exc[i - 1] == 1 and exc[i] == 1:
+                consecutive_pairs.append([oos_dates[i - 1], oos_dates[i]])
 
     out = {
         "oos_days": int(len(r_oos)),
@@ -215,11 +246,12 @@ def evaluate_var_model(
             "realized_loss_over_es_pred": realized_loss_over_es_pred,
         },
         "trailing_250d": trailing_250,
+        "rolling_250d_basel": rolling_250_basel,
     }
-    if dates is not None:
-        oos_dates = [d for d, m in zip(dates, mask, strict=True) if m]
+    if oos_dates is not None:
         out["oos_start_date"] = oos_dates[0]
         out["oos_end_date"] = oos_dates[-1]
+        out["consecutive_exception_pairs"] = consecutive_pairs
     return out
 
 

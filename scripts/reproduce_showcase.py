@@ -104,11 +104,16 @@ def verify_sealed_findings() -> tuple[dict, dict, dict]:
     e99 = c2["backtest"]["results"]["ewma_094_99pct"]
     h99 = c2["backtest"]["results"]["historical_250d_99pct"]
     assert e99["oos_days"] == 559 and h99["trailing_250d"]["basel_zone"] == "GREEN"
+    assert h99["rolling_250d_basel"]["windows_evaluated"] == 310
+    assert h99["rolling_250d_basel"]["max_exceptions"] == 8
+    assert e99["rolling_250d_basel"]["max_exceptions"] == 6
     syn_var = run_var_cvar_suite(np.random.default_rng(2026).normal(0.0, 0.01, size=400), window=250, lam=0.94)
     assert syn_var["oos_days"] == 150
     print(
-        f"[5. VaR/CVaR] Caso 2 OK (n={e99['oos_days']} OOS: Hist99={h99['kupiec_uc']['exceptions']}/5.59, "
-        f"EWMA99={e99['kupiec_uc']['exceptions']}/5.59, Basilea 250d={e99['trailing_250d']['basel_zone']}; suite sintética OK)"
+        f"[5. VaR/CVaR] Caso 2 OK (n={e99['oos_days']} OOS: Hist99={h99['kupiec_uc']['exceptions']}/5.59 "
+        f"[pico 250d={h99['rolling_250d_basel']['max_exceptions']} AMARILLO], "
+        f"EWMA99={e99['kupiec_uc']['exceptions']}/5.59 [pico 250d={e99['rolling_250d_basel']['max_exceptions']} AMARILLO]; "
+        f"suite sintética OK)"
     )
     return v1, be, cs
 

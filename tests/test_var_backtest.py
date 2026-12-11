@@ -86,4 +86,21 @@ def test_ewma_normal_es_over_var_ratio_and_suite_end_to_end():
     assert ewma_99["predicted_es_over_var"] == pytest.approx(1.14568, rel=1e-3)
     assert ewma_99["trailing_250d"]["basel_zone"] in {"GREEN", "YELLOW", "RED"}
     assert ewma_95["trailing_250d"]["basel_zone"] is None
+    assert ewma_99["rolling_250d_basel"]["windows_evaluated"] == 350 - 250 + 1
+    assert sum(ewma_99["rolling_250d_basel"]["zone_counts"].values()) == 101
+    assert ewma_95["rolling_250d_basel"] is None
     assert suite["results"]["historical_250d_99pct"]["mean_es_pct"] >= suite["results"]["historical_250d_99pct"]["mean_var_pct"]
+
+
+def test_rolling_250d_basel_detects_yellow_even_when_trailing_is_green():
+    # 250 warm-up + 350 OOS days: inject 6 shocks early in OOS, none in final 250 days
+    rng = np.random.default_rng(7)
+    r = rng.normal(0.0, 0.008, size=600)
+    for idx in (260, 270, 280, 290, 300, 310):
+        r[idx] = -0.06
+    dates = [f"D{i:03d}" for i in range(len(r))]
+    suite = run_var_cvar_suite(r, dates=dates, window=250, lam=0.94, alphas=(0.01,))
+    h99 = suite["results"]["historical_250d_99pct"]
+    assert h99["trailing_250d"]["basel_zone"] == "GREEN"
+    assert h99["rolling_250d_basel"]["max_exceptions"] >= 5
+    assert h99["rolling_250d_basel"]["zone_counts"]["YELLOW"] > 0

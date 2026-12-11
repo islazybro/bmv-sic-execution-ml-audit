@@ -1,51 +1,49 @@
-# Guía de Pizarrón y Recálculo Independiente · `reto-quant-v2`
+# Derivaciones y recálculo independiente (`reto-quant-v2`)
 
-**Objetivo:** Dominar en 5 minutos (en pizarrón, Excel o pandas desde cero) las **3 cifras ancla** y la matemática real detrás del proyecto — sin depender de ninguna abstracción del código y conectándolo directo con riesgos bancarios y tu tesis de **CVaR**.
+Documento de referencia matemática para reconstruir desde cero (en Excel, pandas o papel) las tres cifras ancla y las pruebas estadísticas centrales del proyecto.
 
 ---
 
-## 1. Las 3 cifras ancla (recalculadas en crudo con `recalculo_manual_3_cifras.py`)
+## 1. Verificación reproducible y fórmulas de las cifras ancla
 
-Ejecuta el verificador reproducible de un solo comando para contrastar tú mismo las 3 cifras ancla y la sensibilidad de costos:
+El comando siguiente contrasta las cifras selladas, la fórmula analítica del `MDIC`, el replay sintético de 16 escenarios y el resumen del backtest VaR/CVaR:
 
-~~~powershell
+```powershell
 python -B scripts/reproduce_showcase.py
-~~~
+```
 
-| Cifra ancla | Valor exacto | Fórmula de pizarrón | Traducción de negocio (1 frase) |
+| Cifra ancla | Valor observado | Fórmula | Lectura práctica |
 |---|---|---|---|
-| **Spread mediano SIC** | **`158.67 bps`** (`p75 = 374.4`, `p90 = 450.7`) | $\text{spread}_{\text{bps}} = \frac{\text{Ask} - \text{Bid}}{(\text{Ask}+\text{Bid})/2} \times 10{,}000$ | Entrar y salir de una emisora del SIC puede costar ~1.6% en mediana y hasta ~3.7%–4.5% en días poco líquidos. |
-| **Punta ausente Local / SIC** | **Local `7/59 = 11.86%`** · **SIC `20/75 = 26.67%`** | $\hat{p} = \frac{\text{filas sin Bid o sin Ask}}{\text{filas totales observadas}}$ (con IC Wilson 95%) | En más de 1 de cada 4 lecturas del SIC falta una punta del libro; ignorar esa censura subestima el riesgo real de ejecución. |
-| **MDIC (potencia 80%, $\alpha = 5\%$)** | **`+0.0576`** (IC Spearman) vs. observado **`-0.00715`** | $\text{MDIC} = (z_{1-\alpha} + z_{1-\beta}) \cdot \text{SD}_{\text{nula}} \approx (1.6449 + 0.8416) \times 0.02318 = 0.0576$ | Con 4 años de datos (`51` cortes de 5 días), la prueba no tiene potencia para detectar señales reales menores a `~5.8%` de IC. |
+| **Spread mediano SIC** | **`158.67 bps`** (`p75 = 374.4`, `p90 = 450.7`, `n = 55` bilaterales) | $\text{spread}_{\text{bps}} = \frac{\text{Ask} - \text{Bid}}{(\text{Ask}+\text{Bid})/2} \times 10{,}000$ | El costo mediano de spread ida y vuelta en SIC ronda `1.6%` y alcanza `3.7%–4.5%` en el cuartil y decil menos líquidos. |
+| **Punta ausente (Local / SIC)** | **Local `7/59 = 11.86%`** · **SIC `20/75 = 26.67%`** | $\hat{p} = \frac{\text{lecturas sin Bid o sin Ask}}{\text{lecturas totales}}$ (IC Wilson 95%) | En más de 1 de cada 4 lecturas del SIC falta contraparte; reportar solo spreads bilaterales subestima la fricción incondicional. |
+| **MDIC (`80%` potencia, $\alpha = 5\%$)** | **`+0.0576`** vs. IC observado **`-0.00715`** (`51` cortes OOS) | $\text{MDIC} = (z_{1-\alpha} + z_{1-\beta}) \cdot \text{SD}_{\text{nula}} \approx (1.6449 + 0.8416) \times 0.02318$ | Con 4 años de historia (`809` sesiones, cortes no solapados de 5 días), la prueba no discrimina señales menores a `≈ 5.8%` de IC. |
 
 ---
 
-## 2. Cómo explicar en pizarrón los 3 conceptos técnicos (60 segundos cada uno)
+## 2. Derivación de los tres componentes metodológicos
 
-### A) Permutación por bloques de 5 días (¿por qué NO permutar filas sueltas?)
-* **Si revuelves filas al azar**, destruyes la correlación contemporánea entre acciones (el factor de mercado del día) y la autocorrelación semanal; eso hace que tu distribución nula sea artificialmente angosta y te da falsos positivos.
-* **Qué hicimos:** permutamos **bloques completos de 5 sesiones** preservando intactas las correlaciones entre las `195` emisoras dentro de cada bloque y la volatilidad nativa de cada acción, repitiendo **`B = 200` veces** bajo la hipótesis nula de cero poder predictivo real.
+### A. Permutación por bloques de 5 sesiones
+Permutar observaciones individuales al azar rompe la correlación transversal contemporánea entre emisoras (el factor común de mercado del día) y la autocorrelación de corto plazo, estrechando artificialmente la distribución nula e inflando falsos positivos.
 
-### B) Prueba de Clark–West y por qué `Ridge OLS` falló (`20%` falsos positivos) mientras `Huber` calibró (`7%`)
-* **Qué mide Clark–West:** cuando comparas un modelo predictivo contra un benchmark anidado (predecir cero), el error cuadrático medio (MSE) del modelo complejo tiene un sesgo por varianza de estimación; Clark–West ajusta el diferencial sumando el término $(\hat{y}_t)^2$:
-  $$f_t = (y_t - 0)^2 - \left[(y_t - \hat{y}_t)^2 - \hat{y}_t^2\right] = 2 y_t \hat{y}_t$$
-* **Por qué falló OLS (`40/200 = 20%`):** OLS minimiza errores al cuadrado, así que un puñado de retornos extremos (*colas pesadas*) y la deriva alcista del mercado dominan los coeficientes y disparan falsos positivos.
-* **Por qué funcionó Huber (`14/200 = 7%` dentro de `[2%, 9%]`):** la pérdida de Huber es cuadrática cerca de cero pero **lineal en las colas**, limitando la influencia de *outliers* — exactamente la misma intuición de gestión de colas que en **CVaR**!
+Para evitarlo, el bloque E permuta **bloques completos de 5 sesiones** preservando la covarianza entre las `195` emisoras dentro de cada bloque y repitiendo el procedimiento `B = 200` veces bajo la hipótesis nula de cero poder predictivo.
 
-### C) Por qué el `MDIC = 0.0576` y la economía impiden operar rotación semanal
-* Con $N_{\text{cortes}} = 51$ orígenes OOS no solapados de 5 días, la desviación estándar empírica del IC nulo resultó $\text{SD}_{\text{nula}} = 0.02318$.
-* Para distinguir señal de ruido con $\alpha = 5\%$ (1 cola, $z = 1.645$) y $80\%$ de potencia ($z = 0.842$):
-  $$\text{MDIC} = (1.645 + 0.842) \times 0.02318 \approx 0.0576$$
-* **Cierre económico (Fundamental Law of Active Management):** incluso si ampliaras a 8 años (bajando MDIC a `~0.023`), un IC real semanal de `0.03` con dispersión transversal $\sigma_{5d} \approx 3.5\%$ y selección del quintil superior ($z \approx 1.4$) genera $\approx 0.03 \times 3.5\% \times 1.4 \approx 15\text{ bps/semana}$ brutos — insuficiente frente a `~34 bps` de round-trip en Local (`23 bps` comisión+IVA + `11 bps` spread) y totalmente inviable frente a `~180+ bps` en SIC.
+### B. Prueba de Clark–West y diferencia entre `Ridge OLS` y `Ridge + Huber`
+Al comparar un predictor $\hat{y}_t$ contra el benchmark anidado $\hat{y}_{0,t} = 0$, el error cuadrático medio (MSE) del modelo con parámetros estimados tiene un sesgo por ruido de estimación. Clark–West ajusta el diferencial de pérdidas sumando $(\hat{y}_t)^2$:
 
----
+$$f_t = (y_t - 0)^2 - \left[(y_t - \hat{y}_t)^2 - \hat{y}_t^2\right] = 2 y_t \hat{y}_t$$
 
-## 3. Puente directo con tu tesis de **CVaR** (oro para entrevistas de Riesgos / Banca)
+- **`Ridge OLS` (`40/200 = 20.0%` de falsos positivos):** al minimizar error cuadrático, unos pocos retornos extremos dominan los coeficientes y rompen el control de error tipo I.
+- **`Ridge + Huber` (`14/200 = 7.0%`, dentro de la banda pre-registrada `[2%, 9%]`):** la función de pérdida es cuadrática cerca de cero pero lineal en las colas, acotando la influencia de *outliers* con el mismo principio de control de colas que motiva el uso de CVaR.
 
-> *"Tanto en mi tesis de **CVaR** como en este proyecto aprendí que el peligro en finanzas nunca está en el promedio, sino en las **colas**: en retornos extremos (donde OLS falla al 20% y Huber/CVaR protegen) y en eventos de iliquidez (donde el spread del SIC salta de 159 a 451 bps y en 27% de los casos ni siquiera hay contraparte). Por eso diseñé el sistema para medir primero el riesgo de cola y los costos reales antes de aprobar cualquier modelo."*
+### C. Potencia estadística (`MDIC`) y orden de magnitud económico
+Con `51` orígenes OOS no solapados de 5 días, la desviación estándar empírica del IC bajo la nula resultó $\text{SD}_{\text{nula}} = 0.02318$. Para $\alpha = 5\%$ unilateral ($z_{0.95} = 1.6449$) y potencia $80\%$ ($z_{0.80} = 0.8416$):
+
+$$\text{MDIC} = (1.6449 + 0.8416) \times 0.02318 = 0.0576$$
+
+Como referencia de orden de magnitud (no resultado empírico), incluso si una muestra de 8 años redujera el `MDIC` hacia `≈ 0.023`, una señal real con `IC ≈ 0.03`, dispersión transversal semanal $\sigma_{5d} \approx 3.5\%$ y selección del quintil superior ($z \approx 1.4$) implicaría un alfa bruto cercano a `15 bps/semana`, por debajo de `≈ 34 bps` de round-trip en BMV Local (`23.2 bps` de comisión+IVA más `10.9 bps` de spread mediano) y muy por debajo de `≈ 180+ bps` en SIC.
 
 ---
 
-## 4. Higiene obligatoria si subes una versión pública a GitHub
-* **SÍ subir:** código fuente limpio (`src/`, `tests/`), fixtures sintéticos, resultados agregados (`artifacts/*.json`, `RESUMEN_EJECUTIVO_PORTAFOLIO.md`) y las 3 gráficas (`*.png`).
-* **NO subir nunca:** `market_data_raw.csv` (RAW de Actinver), capturas crudas de SiBolsa (`runs/captures_*/raw/`), nombres/alias de otros participantes del torneo ni archivos descargados de proveedores como EODHD.
+## 3. Alcance de archivos en el repositorio público
+- **Incluido:** código fuente (`src/`, `tests/`), fixtures sintéticos, resultados agregados (`artifacts/*.json`), estudios de caso (`case_studies/`) y gráficas (`figures/*.png`).
+- **Excluido deliberadamente:** datos crudos propietarios del concurso (`market_data_raw.csv`), capturas crudas de SiBolsa, identificadores o alias de terceros y archivos descargados de proveedores comerciales.

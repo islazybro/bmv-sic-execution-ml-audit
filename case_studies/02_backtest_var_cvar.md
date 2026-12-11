@@ -1,37 +1,53 @@
 # Caso 2 · Backtest de VaR y CVaR (Histórico 250d vs. EWMA `λ = 0.94`)
 
-> **Pre-declaración metodológica:** Antes de ejecutar las métricas, fijamos la cartera hipotética de pesos constantes por costo correspondiente a las **14 posiciones accionarias del Reto Actinver 2026 con historial completo `2022-11-14`–`2026-11-11`** (`99.23%` del capital accionario invertido, evaluado al `100%` invertido sin amortiguación de caja; `SIGMAF A` [`0.77%`, renombrada desde `ALFAA` el `2025-12-17` con solo `202` barras] queda fuera para evitar empalmes no auditados). Evaluamos estrictamente de forma causal dos modelos estándar de riesgo de mercado con ventana inicial de `W = 250` sesiones —**Simulación Histórica (250d)** y **RiskMetrics EWMA Normal (`λ = 0.94`)**— a niveles **`95%`** y **`99%`**, reportando excepciones, pruebas de **Kupiec (POF)** y **Christoffersen (independencia y cobertura condicional)**, **semáforo de Basilea** (últimos `250` días al `99%`) y la razón de severidad de colas **ES/VaR**.
+> **Pre-declaración y supuestos:** Antes de correr las pruebas se fijó una cartera hipotética de **pesos constantes** (equivalente a rebalanceo diario implícito) basada en la composición de cierre de **14 de las 15 emisoras accionarias** del Reto Actinver 2026 con historial común completo (`14 nov 2022 – 11 nov 2026`, `99.23%` del capital accionario invertido; se excluye `SIGMAF A` [`0.77%`], renombrada desde `ALFAA` el `17 dic 2025` con solo `202` sesiones, para no empalmar series sin auditoría). La evaluación corre al `100%` invertido en acciones, sin el colchón de `≈ 17%` de caja del concurso (incluir esa caja escalaría el VaR y el ES totales por `≈ 0.83×`). Se comparan dos modelos estrictamente causales con ventana inicial `W = 250` —**Simulación Histórica (250d)** y **RiskMetrics EWMA Normal (`λ = 0.94`)**— a niveles `95%` y `99%`.
+>
+> **Sesgo de selección:** las 14 emisoras son activos sobrevivientes elegidos retrospectivamente en un periodo mayormente alcista; por ello, la cola izquierda real de una estrategia prospectiva probablemente sea **más severa** que la medida aquí.
 
 ---
 
-## 1. Resumen de resultados (`n = 559` días OOS, `13 feb 2024 – 11 nov 2026`)
+## 1. Hallazgo principal: subestimación de la severidad de colas (`ES / VaR`)
 
-Panel común: `810` sesiones de precio (`809` retornos diarios, `15 nov 2022 – 11 nov 2026`; retorno anualizado hipotético `+23.72%`, volatilidad anualizada `12.94%`, peor sesión diaria **`-4.52%` el `2025-04-07`**).
+Panel común: `810` sesiones de precio (`809` retornos diarios, `15 nov 2022 – 11 nov 2026`, volatilidad anualizada `12.94%`, peor sesión diaria **`-4.52%` el `07 abr 2025`**) y **`n = 559` días fuera de muestra (`13 feb 2024 – 11 nov 2026`)**.
 
-| Modelo y nivel | Excepciones (`obs / esp`) | Tasa obs. | Kupiec `p` (UC) | Christoffersen `p` (Ind / CC) | `ES / VaR` pronost. | Pérdida real / VaR (en exc.) | Basilea últimos `250d` (`sep 2025 – nov 2026`) |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **Histórico 250d — 95%** | `24 / 27.95` | `4.29%` | `0.433` | `0.373 / 0.494` | `1.51×` | `1.69×` | `8 / 12.5` (`p = 0.163`) |
-| **EWMA (`λ=0.94`) — 95%** | `21 / 27.95` | `3.76%` | `0.159` | `0.813 / 0.361` | `1.25×` | `1.43×` | `9 / 12.5` (`p = 0.286`) |
-| **Histórico 250d — 99%** | **`10 / 5.59`** | **`1.79%`** | `0.092` | `0.164 / 0.091` | `1.27×` | **`1.52×`** | `2 / 2.5` → **VERDE** |
-| **EWMA (`λ=0.94`) — 99%** | **`8 / 5.59`** | **`1.43%`** | `0.336` | `0.096 / 0.158` | `1.15×` | **`1.40×`** | `3 / 2.5` → **VERDE** |
+Más allá de contar rupturas, el resultado central para gestión de riesgo es cuánto pierde la cartera **cuando el VaR 99% se rompe**:
 
-*(Artefacto agregado verificable sin precios crudos: [artifacts/case2-var-cvar-backtest-summary.json](../artifacts/case2-var-cvar-backtest-summary.json); implementación y pruebas causales en [src/reto_quant_v2/var_backtest.py](../src/reto_quant_v2/var_backtest.py) y [tests/test_var_backtest.py](../tests/test_var_backtest.py).)*
+- En **EWMA Normal al `99%`**, la razón teórica `ES / VaR` es fija en **`1.15×`**, pero en los `8` días con excepción la pérdida realizada promedió **`1.40×`** el VaR (`2.24%` real frente a `1.83%` de ES pronosticado: **`+22%` de subestimación**).
+- En **Simulación Histórica al `99%`**, la razón pronosticada fue `1.27×`, pero en los `10` días con excepción la pérdida realizada promedió **`1.52×`** el VaR (`2.36%` real frente a `1.96%` de ES pronosticado: **`+20%` de subestimación**).
 
-![Backtest VaR/CVaR de cartera fija de 14 emisoras](../figures/04_backtest_var_cvar.png)
+Ambos modelos subestiman la severidad extrema en el 1% de peores días. Esto muestra por qué complementar VaR con **Expected Shortfall (CVaR)** y distribuciones de colas pesadas (*t* de Student o *Filtered Historical Simulation*) cambia el diagnóstico frente a revisar solo conteos de excepciones.
 
 ---
 
-## 2. Tres lecturas clave de riesgo de mercado
+## 2. Tabla completa de backtest y semáforo móvil de Basilea (`310` ventanas de 250d)
 
-1. **Adaptación de volatilidad (`EWMA` vs. `Histórico 250d`):** en el choque de abril 2025 (`-4.52%` el `07 abr 2025`), EWMA (`λ = 0.94`) ajustó su umbral mucho más rápido y registró menos rupturas al 99% (`8` vs. `10`) que Simulación Histórica, cuyo cuantil de 250 días tarda en reaccionar cuando un régimen tranquilo cambia bruscamente.
-2. **Las colas reales superan el supuesto Normal (puente directo con CVaR):** en EWMA Normal al `99%`, la razón teórica `ES / VaR` es fija en **`1.15×`**, pero en los días que sí hubo excepción la pérdida realizada promedió **`1.40×`** el VaR (`2.24%` real frente a `1.83%` de ES pronosticado — una subestimación de severidad de **`+22%`**). Incluso en Simulación Histórica (`1.27×` pronosticado vs. `1.52×` realizado), la cola extrema superó en `+20%` al ES esperado. Esto justifica por qué la gestión moderna de riesgo complementa VaR con **CVaR/ES** y distribuciones de colas pesadas (*t* de Student / *Filtered Historical Simulation*).
-3. **Baja potencia estadística al `99%` (el mismo fenómeno del `MDIC`):**
-   - Sobre `559` días, Histórico 99% casi **duplicó** la tasa nominal de excepciones (`1.79%` vs. `1.00%`, `10` vs. `5.59`) y aun así Kupiec **no rechazó al 5%** (`p = 0.092`).
-   - En la ventana regulatoria estándar de **`250` días** al `99%` solo se esperan **`2.5` excepciones**, de modo que la zona **VERDE** de Basilea (`0–4` excepciones) admite errores sustanciales de especificación sin disparar alerta.
+| Modelo y nivel | Excepciones (`obs / esp`) | Tasa obs. | Kupiec `p` | Christoffersen `p` (Ind / CC) | `ES / VaR` pronost. | Pérdida real / VaR (en exc.) | Semáforo Basilea móvil `250d` (`310` ventanas) | Últimos `250d` (`sep 2025 – nov 2026`) |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| **Histórico 250d — 95%** | `24 / 27.95` | `4.29%` | `0.433` | `0.373 / 0.494` | `1.51×` | `1.69×` | N/A (`95%`) | `8 / 12.5` (`p = 0.163`) |
+| **EWMA (`λ=0.94`) — 95%** | `21 / 27.95` | `3.76%` | `0.159` | `0.813 / 0.361` | `1.25×` | `1.43×` | N/A (`95%`) | `9 / 12.5` (`p = 0.286`) |
+| **Histórico 250d — 99%** | **`10 / 5.59`** | **`1.79%`** | `0.092` | `0.164 / 0.091` | `1.27×` | **`1.52×`** | **AMARILLO en `138/310` (`44.5%`)**, pico **`8` exc.** (`0` ROJO) | `2 / 2.5` (VERDE) |
+| **EWMA (`λ=0.94`) — 99%** | **`8 / 5.59`** | **`1.43%`** | `0.336` | `0.096 / 0.158` | `1.15×` | **`1.40×`** | **AMARILLO en `162/310` (`52.3%`)**, pico **`6` exc.** (`0` ROJO) | `3 / 2.5` (VERDE) |
+
+*(Artefacto agregado verificable sin precios crudos: [artifacts/case2-var-cvar-backtest-summary.json](../artifacts/case2-var-cvar-backtest-summary.json); código y pruebas causales en [src/reto_quant_v2/var_backtest.py](../src/reto_quant_v2/var_backtest.py) y [tests/test_var_backtest.py](../tests/test_var_backtest.py).)*
+
+![Backtest VaR/CVaR y semáforo móvil de Basilea](../figures/04_backtest_var_cvar.png)
 
 ---
 
-## 3. Advertencias obligatorias de interpretación
+## 3. Semáforo móvil, choque de abril 2025 y baja potencia estadística
 
-- **Cartera fija retrospectiva y régimen mayormente alcista:** los pesos se fijaron con la composición de cierre del concurso sobre un periodo `2022–2026` predominantemente alcista (`+23.7%` anualizado) y con **sesgo de supervivencia** en la selección del universo. Los resultados son un diagnóstico del comportamiento de los modelos de riesgo, **no** una validación de desempeño futuro.
-- **Cobertura `14/15` emisoras sin caja:** al omitir el `~17%` de caja real del concurso, los niveles de VaR/ES expresados en `%` representan el riesgo puro de la pata accionaria (un portafolio con `17%` en efectivo escalaría el VaR/ES por `~0.83×`).
+1. **Mirar solo la última ventana de 250 días engaña:** al cierre (`sep 2025 – nov 2026`), ambos modelos terminan en zona **VERDE** (`2` y `3` excepciones). Sin embargo, al evaluar las **`310` ventanas móviles de 250 días** dentro de los `559` días OOS, ambos pasaron cerca de la mitad del periodo en zona **AMARILLA**:
+   - **Histórico 250d (`99%`):** `138/310` ventanas en AMARILLO (`44.5%`), con un pico de **`8` excepciones en 250 días** (`2024-02-13` a `2025-06-03`, a dos rupturas de zona ROJA).
+   - **EWMA (`λ = 0.94`, `99%`):** `162/310` ventanas en AMARILLO (`52.3%`), con un pico más contenido de **`6` excepciones en 250 días** (`2024-08-07` a `2025-11-03`).
+
+2. **Qué ocurrió en abril de 2025 (agrupamiento de excepciones):** el único par de excepciones consecutivas (`n11 = 1`) en ambos modelos ocurre durante la primera semana de abril de 2025, explicando por qué el `p`-valor de Christoffersen cae cerca de `0.09` en el `99%`:
+
+   | Fecha (sesión en panel común) | Retorno cartera | Hist 99% VaR (¿exc.?) | EWMA 99% VaR (¿exc.?) |
+   |---|---:|---:|---:|
+   | `2025-04-03` | **`-3.77%`** | `1.62%` (**Sí**) | `1.74%` (**Sí**) |
+   | `2025-04-07` | **`-4.52%`** | `1.67%` (**Sí**) | `2.73%` (**Sí**) |
+   | `2025-04-10` | **`-3.10%`** | `2.06%` (**Sí**) | **`5.18%` (No)** |
+
+   Ante el cambio brusco de volatilidad, **EWMA actualizó su umbral a `5.18%` antes del `10 abr`** y evitó la tercera ruptura, mientras que **Histórico 250d** permaneció rezagado en `2.06%` y encadenó tres excepciones en una semana.
+
+3. **No rechazar no significa que el modelo funcione:** ninguno de los 12 `p`-valores de Kupiec y Christoffersen cayó debajo de `0.05`, pero esa ausencia de rechazo refleja **baja potencia estadística**, no validación. Al `99%`, Histórico casi duplicó la tasa nominal de rupturas (`1.79%` vs. `1.00%`, `10` vs. `5.59`) y Kupiec arrojó `p = 0.092`; en ventanas regulatorias de 250 días solo se esperan `2.5` excepciones, por lo que el margen de error antes de disparar un rechazo formal es amplio.

@@ -1,4 +1,30 @@
 {
+  "april_2025_stress_week": [
+    {
+      "date": "2025-04-03",
+      "ewma_99_exception": true,
+      "ewma_99_var_pct": 1.74,
+      "hist_99_exception": true,
+      "hist_99_var_pct": 1.62,
+      "portfolio_return_pct": -3.77
+    },
+    {
+      "date": "2025-04-07",
+      "ewma_99_exception": true,
+      "ewma_99_var_pct": 2.73,
+      "hist_99_exception": true,
+      "hist_99_var_pct": 1.67,
+      "portfolio_return_pct": -4.52
+    },
+    {
+      "date": "2025-04-10",
+      "ewma_99_exception": false,
+      "ewma_99_var_pct": 5.18,
+      "hist_99_exception": true,
+      "hist_99_var_pct": 2.06,
+      "portfolio_return_pct": -3.1
+    }
+  ],
   "backtest": {
     "ewma_lambda": 0.94,
     "oos_days": 559,
@@ -24,6 +50,12 @@
           }
         },
         "confidence": 0.95,
+        "consecutive_exception_pairs": [
+          [
+            "2025-04-03",
+            "2025-04-07"
+          ]
+        ],
         "kupiec_uc": {
           "exceptions": 21,
           "expected_exceptions": 27.950000000000003,
@@ -34,18 +66,19 @@
           "p_value": 0.15907657137217235,
           "reject_5pct": false
         },
-        "mean_es_pct": 1.5853331981122103,
-        "mean_var_pct": 1.2641803800076787,
+        "mean_es_pct": 1.5853326643122136,
+        "mean_var_pct": 1.2641799543435452,
         "oos_days": 559,
         "oos_end_date": "2026-11-11",
         "oos_start_date": "2024-02-13",
         "predicted_es_over_var": 1.2540403435960465,
+        "rolling_250d_basel": null,
         "tail_severity_on_exceptions": {
-          "mean_es_pred_on_exc_days_pct": 1.4956845864395834,
-          "mean_realized_loss_pct": 1.704480655299244,
-          "mean_var_on_exc_days_pct": 1.1926925589575574,
-          "realized_loss_over_es_pred": 1.1395989975110268,
-          "realized_loss_over_var": 1.4291031184004384
+          "mean_es_pred_on_exc_days_pct": 1.4956838647743653,
+          "mean_realized_loss_pct": 1.704480073947478,
+          "mean_var_on_exc_days_pct": 1.1926919834854675,
+          "realized_loss_over_es_pred": 1.1395991586795722,
+          "realized_loss_over_var": 1.4291033205122958
         },
         "trailing_250d": {
           "basel_zone": null,
@@ -78,6 +111,12 @@
           }
         },
         "confidence": 0.99,
+        "consecutive_exception_pairs": [
+          [
+            "2025-04-03",
+            "2025-04-07"
+          ]
+        ],
         "kupiec_uc": {
           "exceptions": 8,
           "expected_exceptions": 5.59,
@@ -88,18 +127,32 @@
           "p_value": 0.33592889485904465,
           "reject_5pct": false
         },
-        "mean_es_pct": 2.0483959609969826,
-        "mean_var_pct": 1.7879544363382867,
+        "mean_es_pct": 2.048395271278406,
+        "mean_var_pct": 1.7879538343133796,
         "oos_days": 559,
         "oos_end_date": "2026-11-11",
         "oos_start_date": "2024-02-13",
         "predicted_es_over_var": 1.1456645199483257,
+        "rolling_250d_basel": {
+          "max_exceptions": 6,
+          "min_exceptions": 3,
+          "peak_window_end": "2025-11-03",
+          "peak_window_start": "2024-08-07",
+          "window_days": 250,
+          "windows_evaluated": 310,
+          "yellow_or_red_share_pct": 52.25806451612903,
+          "zone_counts": {
+            "GREEN": 148,
+            "RED": 0,
+            "YELLOW": 162
+          }
+        },
         "tail_severity_on_exceptions": {
-          "mean_es_pred_on_exc_days_pct": 1.8346496698461292,
-          "mean_realized_loss_pct": 2.23858856828852,
-          "mean_var_on_exc_days_pct": 1.6013847316567673,
-          "realized_loss_over_es_pred": 1.2201722242024924,
-          "realized_loss_over_var": 1.3979080254952296
+          "mean_es_pred_on_exc_days_pct": 1.834648629877337,
+          "mean_realized_loss_pct": 2.238587359699383,
+          "mean_var_on_exc_days_pct": 1.601383823913904,
+          "realized_loss_over_es_pred": 1.2201722570981088,
+          "realized_loss_over_var": 1.3979080631825698
         },
         "trailing_250d": {
           "basel_zone": "GREEN",
@@ -132,6 +185,16 @@
           }
         },
         "confidence": 0.95,
+        "consecutive_exception_pairs": [
+          [
+            "2025-04-03",
+            "2025-04-07"
+          ],
+          [
+            "2025-04-07",
+            "2025-04-08"
+          ]
+        ],
         "kupiec_uc": {
           "exceptions": 24,
           "expected_exceptions": 27.950000000000003,
@@ -142,18 +205,19 @@
           "p_value": 0.4325876028490906,
           "reject_5pct": false
         },
-        "mean_es_pct": 1.6622918955542503,
-        "mean_var_pct": 1.0929191801815268,
+        "mean_es_pct": 1.662291054486019,
+        "mean_var_pct": 1.0929189141484548,
         "oos_days": 559,
         "oos_end_date": "2026-11-11",
         "oos_start_date": "2024-02-13",
-        "predicted_es_over_var": 1.5067795301388556,
+        "predicted_es_over_var": 1.5067790752986938,
+        "rolling_250d_basel": null,
         "tail_severity_on_exceptions": {
-          "mean_es_pred_on_exc_days_pct": 1.584124042919219,
-          "mean_realized_loss_pct": 1.7654645262237076,
-          "mean_var_on_exc_days_pct": 1.0417575915864845,
-          "realized_loss_over_es_pred": 1.1144736639249002,
-          "realized_loss_over_var": 1.694698018504569
+          "mean_es_pred_on_exc_days_pct": 1.584123275466474,
+          "mean_realized_loss_pct": 1.7654638408320402,
+          "mean_var_on_exc_days_pct": 1.041757415257055,
+          "realized_loss_over_es_pred": 1.1144737711856214,
+          "realized_loss_over_var": 1.694697647433025
         },
         "trailing_250d": {
           "basel_zone": null,
@@ -186,6 +250,12 @@
           }
         },
         "confidence": 0.99,
+        "consecutive_exception_pairs": [
+          [
+            "2025-04-03",
+            "2025-04-07"
+          ]
+        ],
         "kupiec_uc": {
           "exceptions": 10,
           "expected_exceptions": 5.59,
@@ -196,18 +266,32 @@
           "p_value": 0.09152456344453622,
           "reject_5pct": false
         },
-        "mean_es_pct": 2.6372409023452623,
-        "mean_var_pct": 2.0119970256911555,
+        "mean_es_pct": 2.6372389787836568,
+        "mean_var_pct": 2.01199650481813,
         "oos_days": 559,
         "oos_end_date": "2026-11-11",
         "oos_start_date": "2024-02-13",
-        "predicted_es_over_var": 1.2728229908782571,
+        "predicted_es_over_var": 1.272822324303309,
+        "rolling_250d_basel": {
+          "max_exceptions": 8,
+          "min_exceptions": 0,
+          "peak_window_end": "2025-06-03",
+          "peak_window_start": "2024-02-13",
+          "window_days": 250,
+          "windows_evaluated": 310,
+          "yellow_or_red_share_pct": 44.516129032258064,
+          "zone_counts": {
+            "GREEN": 172,
+            "RED": 0,
+            "YELLOW": 138
+          }
+        },
         "tail_severity_on_exceptions": {
-          "mean_es_pred_on_exc_days_pct": 1.9613512051823885,
-          "mean_realized_loss_pct": 2.3620763448993904,
-          "mean_var_on_exc_days_pct": 1.5547247324862277,
-          "realized_loss_over_es_pred": 1.2043107520255343,
-          "realized_loss_over_var": 1.5192891034299634
+          "mean_es_pred_on_exc_days_pct": 1.9613497864184801,
+          "mean_realized_loss_pct": 2.362075356412206,
+          "mean_var_on_exc_days_pct": 1.5547244834680938,
+          "realized_loss_over_es_pred": 1.2043111191938232,
+          "realized_loss_over_var": 1.5192887109767321
         },
         "trailing_250d": {
           "basel_zone": "GREEN",
@@ -225,16 +309,16 @@
   },
   "case_study": "CASE_2_VAR_CVAR_FIXED_PORTFOLIO_BACKTEST",
   "caveats": [
-    "HYPOTHETICAL_FIXED_WEIGHT_RETROSPECTIVE_PORTFOLIO",
-    "SURVIVOR_BIASED_CONTEST_UNIVERSE_2022_2026_MOSTLY_BULL_REGIME",
-    "LOW_STATISTICAL_POWER_AT_99PCT_IN_250D_WINDOW_EXPECTED_2_5_EXCEPTIONS"
+    "HYPOTHETICAL_FIXED_WEIGHT_DAILY_REBALANCED_RETROSPECTIVE_PORTFOLIO",
+    "SURVIVOR_BIASED_CONTEST_UNIVERSE_LEFT_TAIL_LIKELY_UNDERSTATED",
+    "LOW_STATISTICAL_POWER_AT_99PCT_NON_REJECTION_DOES_NOT_VALIDATE_MODEL"
   ],
   "confidence_levels": [
     0.95,
     0.99
   ],
   "portfolio_spec": {
-    "cash_treatment": "Evaluated as 100% invested risky equity sleeve (conservative vs ~17% contest cash buffer).",
+    "cash_treatment": "Evaluated as 100% invested risky equity sleeve (excluding ~17% contest cash buffer, which would scale portfolio VaR/ES by ~0.83x).",
     "excluded_for_short_post_rename_history": [
       {
         "cost_share_pct": 0.7704603507764609,
@@ -259,14 +343,14 @@
       "XOM": 0.082866
     },
     "included_cost_share_of_15_equities": 0.9922953964922353,
-    "included_equities": 14
+    "included_equities": 14,
+    "rebalancing_assumption": "Constant fixed weights (implicit daily rebalancing to closing contest equity weights)."
   },
   "predeclared_models": [
     "historical_250d",
     "ewma_094"
   ],
   "sample_window": {
-    "annualized_return_pct": 23.72,
     "annualized_vol_pct": 12.94,
     "first_return_date": "2022-11-15",
     "last_return_date": "2026-11-11",
