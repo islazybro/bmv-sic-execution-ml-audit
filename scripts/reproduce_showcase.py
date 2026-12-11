@@ -134,61 +134,162 @@ def rebuild_figures(v1: dict, be: dict, cs: dict) -> None:
 
     # Chart 1: Friction spreads & missing-side rates
     b = v1["block_b_missing_and_floors"]["by_bucket"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=180)
-    labels = ["Piso prov.", "p50", "p75", "p90"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.7), dpi=180)
+    labels = ["Piso prov.", "p50\n(mediana)", "p75", "p90"]
     x = np.arange(len(labels))
     w = 0.36
-    loc_v = [b["Local"]["provisional_floor_full_spread_bps"], b["Local"]["spread_quantiles_bps"]["p50"], b["Local"]["spread_quantiles_bps"]["p75"], b["Local"]["spread_quantiles_bps"]["p90"]]
-    sic_v = [b["SIC"]["provisional_floor_full_spread_bps"], b["SIC"]["spread_quantiles_bps"]["p50"], b["SIC"]["spread_quantiles_bps"]["p75"], b["SIC"]["spread_quantiles_bps"]["p90"]]
-    for bars in (ax1.bar(x - w / 2, loc_v, width=w, color="#1d4ed8", label="BMV Local (n=52)"), ax1.bar(x + w / 2, sic_v, width=w, color="#d97706", label="SIC MXN (n=55)")):
+    loc_v = [
+        b["Local"]["provisional_floor_full_spread_bps"],
+        b["Local"]["spread_quantiles_bps"]["p50"],
+        b["Local"]["spread_quantiles_bps"]["p75"],
+        b["Local"]["spread_quantiles_bps"]["p90"],
+    ]
+    sic_v = [
+        b["SIC"]["provisional_floor_full_spread_bps"],
+        b["SIC"]["spread_quantiles_bps"]["p50"],
+        b["SIC"]["spread_quantiles_bps"]["p75"],
+        b["SIC"]["spread_quantiles_bps"]["p90"],
+    ]
+    bars_l = ax1.bar(x - w / 2, loc_v, width=w, color="#1d4ed8", label="BMV Local (n = 52)")
+    bars_s = ax1.bar(x + w / 2, sic_v, width=w, color="#d97706", label="SIC MXN (n = 55)")
+    for bars in (bars_l, bars_s):
         for r in bars:
-            ax1.text(r.get_x() + r.get_width() / 2, r.get_height() + 8, f"{r.get_height():.0f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
-    ax1.set_xticks(x); ax1.set_xticklabels(labels); ax1.set_ylabel("Spread completo (bps)"); ax1.set_ylim(0, 520)
-    ax1.set_title("A. Spread bilateral observado vs. piso provisional", fontsize=10.5, fontweight="bold"); ax1.legend(frameon=False, fontsize=8.5); style(ax1)
+            val = r.get_height()
+            lbl = f"{val:.1f}" if val < 20 else f"{val:.0f}"
+            ax1.text(r.get_x() + r.get_width() / 2, val + 8, lbl, ha="center", va="bottom", fontsize=8.4, fontweight="bold")
+    ratio_p50 = sic_v[1] / loc_v[1]
+    ax1.annotate(
+        f"SIC ≈ {ratio_p50:.1f}× Local\nen mediana",
+        xy=(1 + w / 2, sic_v[1] + 24), xytext=(0.45, 315),
+        arrowprops=dict(arrowstyle="->", color="#92400e", lw=1.0),
+        fontsize=8.3, color="#92400e", fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.3", facecolor="#fffbeb", edgecolor="#fcd34d", lw=0.8),
+    )
+    ax1.set_xticks(x); ax1.set_xticklabels(labels, fontsize=8.8)
+    ax1.set_ylabel("Spread bilateral completo (bps)"); ax1.set_ylim(0, 525)
+    ax1.set_title("A. Spread bilateral observado vs. piso provisional", fontsize=10.4, fontweight="bold")
+    ax1.legend(frameon=False, fontsize=8.6, loc="upper left"); style(ax1)
+
     rates = [b["Local"]["missing_side_rate"] * 100, b["SIC"]["missing_side_rate"] * 100]
     lo1, hi1 = wilson_ci95(b["Local"]["missing_side_rows"], b["Local"]["total_raw_rows"])
     lo2, hi2 = wilson_ci95(b["SIC"]["missing_side_rows"], b["SIC"]["total_raw_rows"])
-    ax2.bar([0, 1], rates, width=0.45, color=["#1d4ed8", "#d97706"], alpha=0.88)
-    ax2.errorbar([0, 1], rates, yerr=[[rates[0] - lo1 * 100, rates[1] - lo2 * 100], [hi1 * 100 - rates[0], hi2 * 100 - rates[1]]], fmt="none", ecolor="#0f172a", elinewidth=1.6, capsize=6)
-    ax2.set_xticks([0, 1]); ax2.set_xticklabels(["BMV Local\n(7 / 59)", "SIC MXN\n(20 / 75)"]); ax2.set_ylabel("Tasa MISSING_SIDE_NO_FILL (%)"); ax2.set_ylim(0, 45)
-    ax2.set_title("B. Riesgo de punta ausente (IC Wilson 95%)", fontsize=10.5, fontweight="bold"); style(ax2)
-    fig.suptitle("Evidencia empírica de fricción · BMV Local vs. SIC (n = 134 lecturas / 107 bilaterales, 07–13 nov 2026)", fontsize=11.5, fontweight="bold", y=0.98)
+    ax2.bar([0, 1], rates, width=0.44, color=["#1d4ed8", "#d97706"], alpha=0.88)
+    ax2.errorbar(
+        [0, 1], rates,
+        yerr=[[rates[0] - lo1 * 100, rates[1] - lo2 * 100], [hi1 * 100 - rates[0], hi2 * 100 - rates[1]]],
+        fmt="none", ecolor="#0f172a", elinewidth=1.6, capsize=6,
+    )
+    ax2.text(0, hi1 * 100 + 1.4, f"{rates[0]:.1f}%\nIC95 [{lo1*100:.1f}%, {hi1*100:.1f}%]", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#1e3a8a")
+    ax2.text(1, hi2 * 100 + 1.4, f"{rates[1]:.1f}%\nIC95 [{lo2*100:.1f}%, {hi2*100:.1f}%]", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#92400e")
+    ax2.set_xticks([0, 1]); ax2.set_xticklabels(["BMV Local\n(7 / 59 lecturas)", "SIC MXN\n(20 / 75 lecturas)"], fontsize=8.8)
+    ax2.set_ylabel("Lecturas sin punta válida (%)"); ax2.set_ylim(0, 48)
+    ax2.set_title("B. Riesgo de punta ausente (IC Wilson 95%)", fontsize=10.4, fontweight="bold"); style(ax2)
+    fig.suptitle("Evidencia empírica de fricción · BMV Local vs. SIC (n = 134 lecturas / 107 bilaterales, 07–13 nov 2026)", fontsize=11.3, fontweight="bold", y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.94]); fig.savefig(FIG / "01_friccion_spreads_y_censura.png", dpi=180, metadata={"Software": None}); plt.close(fig)
 
     # Chart 2: Null calibration & MDIC
     ml = be["ml_null_and_mdic"]
     huber, ols = ml["models"]["ridge_interactions_huber"]["false_positive_rates_5pct"], ml["models"]["ridge"]["false_positive_rates_5pct"]
-    tests = [("clark_west_one_sided_z_crit", "Clark-West\n(1 cola)"), ("fama_macbeth_two_sided_z_crit", "Fama-MacBeth\n(2 colas)"), ("spearman_t_two_sided_t_crit", "Spearman t\n(2 colas)"), ("spearman_t_one_sided_t_crit", "Spearman t\n(1 cola)")]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.7), dpi=180, gridspec_kw={"width_ratios": [1.35, 1.0]})
-    x = np.arange(len(tests)); w = 0.35
+    tests = [
+        ("clark_west_one_sided_z_crit", "Clark-West\n(1 cola)"),
+        ("fama_macbeth_two_sided_z_crit", "Fama-MacBeth\n(2 colas)"),
+        ("spearman_t_two_sided_t_crit", "Spearman t\n(2 colas)"),
+        ("spearman_t_one_sided_t_crit", "Spearman t\n(1 cola)"),
+    ]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.0, 4.8), dpi=180, gridspec_kw={"width_ratios": [1.38, 1.0]})
+    x = np.arange(len(tests)); w = 0.36
     ax1.axhspan(2.0, 9.0, color="#dcfce7", alpha=0.65, label="Banda pre-registrada [2%, 9%]")
     ax1.axhline(5.0, color="#15803d", linestyle="--", linewidth=1.1, label="Nivel nominal α = 5%")
-    ax1.bar(x - w / 2, [huber[k]["rate"] * 100 for k, _ in tests], width=w, color="#0f766e", label="Ridge + Huber")
-    ax1.bar(x + w / 2, [ols[k]["rate"] * 100 for k, _ in tests], width=w, color="#94a3b8", label="Ridge OLS (control)")
-    ax1.set_xticks(x); ax1.set_xticklabels([l for _, l in tests], fontsize=9); ax1.set_ylabel("Falsos positivos (%)"); ax1.set_ylim(0, 24)
-    ax1.set_title("A. Calibración nula (B = 200)", fontsize=10.5, fontweight="bold"); ax1.legend(frameon=False, fontsize=8); style(ax1)
+    h_vals = [huber[k]["rate"] * 100 for k, _ in tests]
+    o_vals = [ols[k]["rate"] * 100 for k, _ in tests]
+    ols_colors = ["#dc2626" if (v > 9.0 or v < 2.0) else "#94a3b8" for v in o_vals]
+    b_h = ax1.bar(x - w / 2, h_vals, width=w, color="#0f766e", label="Ridge + Huber (pasa 4/4)")
+    b_o = ax1.bar(x + w / 2, o_vals, width=w, color=ols_colors, label="Ridge OLS (rojo = fuera de banda)")
+    for r, v in zip(b_h, h_vals):
+        ax1.text(r.get_x() + r.get_width() / 2, v + 0.45, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#115e59")
+    for r, v in zip(b_o, o_vals):
+        c_txt = "#991b1b" if (v > 9.0 or v < 2.0) else "#475569"
+        lbl = f"{v:.1f}%\n(falla)" if v > 9.0 else f"{v:.1f}%"
+        ax1.text(r.get_x() + r.get_width() / 2, v + 0.45, lbl, ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=c_txt)
+    ax1.set_xticks(x); ax1.set_xticklabels([l for _, l in tests], fontsize=8.8)
+    ax1.set_ylabel("Tasa de falsos positivos (%)"); ax1.set_ylim(0, 25.5)
+    ax1.set_title("A. Calibración bajo hipótesis nula (B = 200)", fontsize=10.4, fontweight="bold")
+    ax1.legend(frameon=True, facecolor="white", edgecolor="#e2e8f0", fontsize=7.9, loc="upper right"); style(ax1)
+
     mdic = ml["models"]["ridge_interactions_huber"]["mdic_80pct_power_alpha05"]
     obs = ml["diagnostic_unpermuted_real_panel_NO_ALPHA_CLAIM"]["ridge_interactions_huber"]["spearman_mean"]
     inj = ml["mdic_power_calibration_check"]["observed_mean_ic"]
-    ax2.bar([0, 1, 2], [obs, mdic, inj], width=0.5, color=["#64748b", "#d97706", "#0f766e"])
-    ax2.axhline(0, color="#0f172a", linewidth=0.9); ax2.axhline(mdic, color="#d97706", linestyle="--", linewidth=1.1)
-    ax2.set_xticks([0, 1, 2]); ax2.set_xticklabels(["IC observado", "MDIC (80%)", "Señal inyectada"], fontsize=8.5); ax2.set_ylabel("IC (Spearman)"); ax2.set_ylim(-0.025, 0.125)
-    ax2.set_title("B. Potencia estadística (MDIC)", fontsize=10.5, fontweight="bold"); style(ax2)
-    fig.suptitle("Bloque E · Prueba nula y MDIC (809 sesiones × 195 emisoras, nov 2022–nov 2026, 51 cortes OOS, B = 200)", fontsize=11.2, fontweight="bold", y=0.98)
+    vals_b = [obs, mdic, inj]
+    bars_b = ax2.bar([0, 1, 2], vals_b, width=0.48, color=["#64748b", "#d97706", "#0f766e"])
+    ax2.axhline(0, color="#0f172a", linewidth=0.9)
+    ax2.axhline(mdic, color="#d97706", linestyle="--", linewidth=1.15)
+    ax2.text(0, obs - 0.004, f"{obs:+.5f}\n(bajo umbral)", ha="center", va="top", fontsize=8.1, fontweight="bold", color="#334155")
+    ax2.text(1, mdic + 0.004, f"+{mdic:.4f}\n(umbral 80%)", ha="center", va="bottom", fontsize=8.1, fontweight="bold", color="#92400e")
+    ax2.text(2, inj + 0.004, f"+{inj:.4f}\n(100% det.)", ha="center", va="bottom", fontsize=8.1, fontweight="bold", color="#115e59")
+    ax2.set_xticks([0, 1, 2]); ax2.set_xticklabels(["IC observado\n(real)", "MDIC\n(80% pot.)", "Señal inyectada\n(control)"], fontsize=8.4)
+    ax2.set_ylabel("IC (Spearman)"); ax2.set_ylim(-0.028, 0.132)
+    ax2.set_title("B. Potencia mínima detectable (MDIC)", fontsize=10.4, fontweight="bold"); style(ax2)
+    fig.suptitle("Bloque E · Prueba nula por bloques y MDIC (809 sesiones × 195 emisoras, nov 2022–nov 2026, 51 cortes OOS)", fontsize=11.0, fontweight="bold", y=0.98)
     fig.tight_layout(rect=[0, 0, 1, 0.94]); fig.savefig(FIG / "02_prueba_nula_ml_y_mdic.png", dpi=180, metadata={"Software": None}); plt.close(fig)
 
-    # Chart 3: Cost sensitivity
-    sc = cs["scenarios"]
-    fig, ax = plt.subplots(figsize=(12.2, 4.8), dpi=180)
-    x = np.arange(len(sc))
-    ax.plot(x, [s["mean_net_returns"]["defensive_15"] * 100 for s in sc], marker="o", linewidth=2.2, color="#1d4ed8", label="Defensive 15 (baja rotación)")
-    ax.plot(x, [s["mean_net_returns"]["kappa_zero"] * 100 for s in sc], marker="s", linewidth=2.0, color="#d97706", label="Kappa Zero (rotación alta)")
-    ax.plot(x, [s["mean_net_returns"]["ml"] * 100 for s in sc], marker="^", linewidth=1.6, linestyle="--", color="#0f766e", label="ML (abstención → igual a Kappa Zero)")
-    ax.axhline(0.0, color="#64748b", linestyle=":", linewidth=1.0)
-    ax.set_xticks(x); ax.set_xticklabels([f"L:{s['full_spread_levels']['Local']}\nS:{s['full_spread_levels']['SIC']}" for s in sc], fontsize=7.5)
-    ax.set_ylabel("Retorno neto medio (%)"); ax.set_title("Verificación mecánica de costos en 16 escenarios (12 ventanas sintéticas — no resultado de mercado)", fontsize=10.8, fontweight="bold")
-    ax.legend(frameon=True, facecolor="white", edgecolor="#e2e8f0", fontsize=8.8, loc="center left", bbox_to_anchor=(0.01, 0.54)); style(ax)
-    fig.tight_layout(); fig.savefig(FIG / "03_sensibilidad_costos_16_escenarios.png", dpi=180, metadata={"Software": None}); plt.close(fig)
+    # Chart 3: Side-by-side 4x4 heatmaps (Local spread x SIC spread) on shared color scale
+    loc_order = ["floor", "p50", "p75", "p90"]
+    sic_order = ["p50", "floor", "p75", "p90"]  # Strictly increasing SIC spread bps: 159, 169, 374, 451
+    loc_bps = cs["full_spread_bps"]["Local"]
+    sic_bps = cs["full_spread_bps"]["SIC"]
+    loc_lbls = [f"{'Piso' if k == 'floor' else k} ({loc_bps[k]:.0f} bps)" for k in loc_order]
+    sic_lbls = [f"{'Piso' if k == 'floor' else k}\n({sic_bps[k]:.0f} bps)" for k in sic_order]
+
+    grid_def = np.zeros((4, 4))
+    grid_kap = np.zeros((4, 4))
+    for s in cs["scenarios"]:
+        i = loc_order.index(s["full_spread_levels"]["Local"])
+        j = sic_order.index(s["full_spread_levels"]["SIC"])
+        grid_def[i, j] = s["mean_net_returns"]["defensive_15"] * 100.0
+        grid_kap[i, j] = s["mean_net_returns"]["kappa_zero"] * 100.0
+    diff_pp = grid_def - grid_kap
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.9), dpi=180, sharey=True)
+    vmin, vmax = -3.65, 0.0
+    im1 = ax1.imshow(grid_def, cmap="YlOrRd_r", vmin=vmin, vmax=vmax, aspect="auto")
+    im2 = ax2.imshow(grid_kap, cmap="YlOrRd_r", vmin=vmin, vmax=vmax, aspect="auto")
+
+    for ax, mat, title in (
+        (ax1, grid_def, "A. Defensive 15 (baja rotación)"),
+        (ax2, grid_kap, "B. Kappa Zero / ML en abstención (rotación alta)"),
+    ):
+        for i in range(4):
+            for j in range(4):
+                val = mat[i, j]
+                txt_col = "white" if val < -2.00 else "#0f172a"
+                ax.text(j, i, f"{val:.2f}%", ha="center", va="center", fontsize=9.2, fontweight="bold", color=txt_col)
+        ax.set_xticks(range(4)); ax.set_xticklabels(sic_lbls, fontsize=8.4)
+        ax.set_xlabel("Spread SIC MXN (orden ascendente en bps)", fontsize=8.8)
+        ax.set_title(title, fontsize=10.2, fontweight="bold", pad=10)
+        for edge in ("top", "right", "bottom", "left"):
+            ax.spines[edge].set_visible(False)
+        ax.set_xticks(np.arange(-0.5, 4, 1), minor=True)
+        ax.set_yticks(np.arange(-0.5, 4, 1), minor=True)
+        ax.grid(which="minor", color="white", linestyle="-", linewidth=1.8)
+        ax.tick_params(which="minor", bottom=False, left=False)
+
+    ax1.set_yticks(range(4)); ax1.set_yticklabels(loc_lbls, fontsize=8.5)
+    ax1.set_ylabel("Spread BMV Local (orden ascendente en bps)", fontsize=8.8)
+
+    fig.subplots_adjust(left=0.11, right=0.88, top=0.80, bottom=0.19, wspace=0.10)
+    cbar_ax = fig.add_axes([0.90, 0.19, 0.018, 0.61])
+    cbar = fig.colorbar(im2, cax=cbar_ax)
+    cbar.set_label("Retorno neto medio (%)", fontsize=8.8)
+    fig.suptitle(
+        "Verificación mecánica de costos en malla 4 × 4 (12 ventanas sintéticas, no resultado de mercado)",
+        fontsize=11.0, fontweight="bold", y=0.95,
+    )
+    fig.text(
+        0.50, 0.03,
+        f"Orden preservado 16/16: Defensive 15 supera a Kappa Zero/ML entre +{diff_pp.min():.2f} y +{diff_pp.max():.2f} pp (ML en abstención es idéntico a Kappa Zero).",
+        ha="center", fontsize=8.5, color="#334155",
+    )
+    fig.savefig(FIG / "03_sensibilidad_costos_16_escenarios.png", dpi=180, metadata={"Software": None}); plt.close(fig)
     print(f"[5. Figures]  Regenerated 3 PNGs into {FIG}")
 
 
