@@ -1,0 +1,32 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.pytest-tmp-*/
+.uv-cache/
+.runtime/
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+
+# Private raw market data, vendor dumps, and live runs (NEVER commit)
+runs/
+data_raw/
+*market_data_raw*
+*sibolsa*
+*eodhd*
+*legacy-*
+*movimientos_observados*
+*ranking_status*
+*terms_eodhd*
+*.parquet
+*.sqlite
+*.db

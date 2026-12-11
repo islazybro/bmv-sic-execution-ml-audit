@@ -1,0 +1,440 @@
+{
+  "budget_usd": 0,
+  "ml_null_and_mdic": {
+    "b_permutations": 200,
+    "checks": {
+      "anti_lookahead_future_mutation": true,
+      "irls_vs_lbfgs_max_abs_diff": 1.0217638597743994e-05,
+      "seed_determinism": true
+    },
+    "diagnostic_unpermuted_real_panel_NO_ALPHA_CLAIM": {
+      "ridge": {
+        "clark_west_t": 0.9335970309940631,
+        "fama_macbeth_t": 1.5551181645598473,
+        "huber_delta_d2_mean": 0.0019000004705914473,
+        "huber_delta_d2_t": 3.1128444100570043,
+        "origins": 51,
+        "spearman_mean": -0.01971768875742217,
+        "spearman_t": -0.8285944739839612
+      },
+      "ridge_interactions_huber": {
+        "clark_west_t": -0.5938834306747444,
+        "fama_macbeth_t": -0.9361166097569764,
+        "huber_delta_d2_mean": 0.00034030884271513134,
+        "huber_delta_d2_t": 1.585445501092685,
+        "origins": 51,
+        "spearman_mean": -0.007148475100025996,
+        "spearman_t": -0.2614393064785592
+      }
+    },
+    "disjoint_origins_total": 157,
+    "elapsed_seconds": 329.9951980999904,
+    "embargo_sessions": 20,
+    "eval_origins_oos": 51,
+    "mdic_power_calibration_check": {
+      "empirical_power_clark_west_t": 0.52,
+      "empirical_power_spearman_t": 1.0,
+      "injected_beta": 0.0964268641869562,
+      "observed_mean_ic": 0.1035949453335097,
+      "power_draws": 50
+    },
+    "min_train_sessions": 504,
+    "models": {
+      "ridge": {
+        "false_positive_rates_5pct": {
+          "clark_west_one_sided_z_crit": {
+            "rate": 0.2,
+            "rejections": 40,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.15045200926098115,
+              0.2608551865653788
+            ],
+            "within_prereg_2_to_9_pct": false
+          },
+          "fama_macbeth_two_sided_z_crit": {
+            "rate": 0.06,
+            "rejections": 12,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.03465219425433187,
+              0.1019316929576627
+            ],
+            "within_prereg_2_to_9_pct": true
+          },
+          "huber_delta_better_than_zero_one_sided": {
+            "rate": 0.0,
+            "rejections": 0,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              1.734723475976807e-18,
+              0.018845326377266575
+            ],
+            "within_prereg_2_to_9_pct": false
+          },
+          "spearman_t_one_sided_t_crit": {
+            "rate": 0.01,
+            "rejections": 2,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.0027466581335444384,
+              0.0357217617161768
+            ],
+            "within_prereg_2_to_9_pct": false
+          },
+          "spearman_t_two_sided_t_crit": {
+            "rate": 0.07,
+            "rejections": 14,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.04215217182834281,
+              0.11405480885610646
+            ],
+            "within_prereg_2_to_9_pct": true
+          }
+        },
+        "mdic_80pct_power_alpha05": 0.05631168362144895,
+        "null_ic_empirical_sd": 0.022647196042663013,
+        "null_ic_mean": -0.017039556120843916,
+        "null_ic_q95": 0.020612385625193224
+      },
+      "ridge_interactions_huber": {
+        "false_positive_rates_5pct": {
+          "clark_west_one_sided_z_crit": {
+            "rate": 0.07,
+            "rejections": 14,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.04215217182834281,
+              0.11405480885610646
+            ],
+            "within_prereg_2_to_9_pct": true
+          },
+          "fama_macbeth_two_sided_z_crit": {
+            "rate": 0.045,
+            "rejections": 9,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.023852543001492997,
+              0.0832967040018196
+            ],
+            "within_prereg_2_to_9_pct": true
+          },
+          "huber_delta_better_than_zero_one_sided": {
+            "rate": 0.0,
+            "rejections": 0,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              1.734723475976807e-18,
+              0.018845326377266575
+            ],
+            "within_prereg_2_to_9_pct": false
+          },
+          "spearman_t_one_sided_t_crit": {
+            "rate": 0.025,
+            "rejections": 5,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.01072471965176126,
+              0.05717834040664198
+            ],
+            "within_prereg_2_to_9_pct": true
+          },
+          "spearman_t_two_sided_t_crit": {
+            "rate": 0.05,
+            "rejections": 10,
+            "valid_draws": 200,
+            "wilson_ci95": [
+              0.02738264560076393,
+              0.08957814813877599
+            ],
+            "within_prereg_2_to_9_pct": true
+          }
+        },
+        "mdic_80pct_power_alpha05": 0.05763355230976659,
+        "null_ic_empirical_sd": 0.023178819631263812,
+        "null_ic_mean": -0.004214305745991775,
+        "null_ic_q95": 0.028226031053261744
+      }
+    },
+    "panel_shape": [
+      809,
+      195
+    ],
+    "seed": 20261115,
+    "status": "PASS"
+  },
+  "panel_metadata": {
+    "dense_equity_etf_tickers": 195,
+    "excluded_category": "52 (fixed-income/debt funds)",
+    "first_return_date": "2022-11-15",
+    "last_return_date": "2026-11-11",
+    "return_sessions": 809,
+    "sha256": "2b14f58da824c8463261dca37e9ad0cf2f2d12426165f88ae60983076fdcab97",
+    "source_file": "daily-2026-11-13-1101/raw/market_data_raw.csv"
+  },
+  "preregistration": {
+    "path": "PREREGISTRO_FRICCION_EJECUCION_V1.md",
+    "sha256": "b5cbbfd261bbe930966e5e149d318a3ad18d75dfdb59f957148c617e85e09915"
+  },
+  "prohibited_claims_acknowledged": [
+    "NO_ALPHA_OR_SHARPE_ON_FREE_DATA",
+    "NO_SUPERIORITY_OVER_3_OVER_N_CLAIMED",
+    "NO_POPULATION_MIXTURE_IDENTIFICATION_FROM_SINGLE_EDITION"
+  ],
+  "protocol": "FRICTION_EXECUTION_V1_BLOCK_E",
+  "rivals_ppc_n1421": {
+    "abc_posterior_refused_single_edition": true,
+    "archived_final_table_ppc_n500": {
+      "conditional_tournaments": 600,
+      "conditioning": "TOP_QUINTILE_REALIZED_MARKET_FACTOR",
+      "market_cutoff": 0.03203599800822577,
+      "points": [
+        {
+          "conditional_median": 0.1959558810717921,
+          "conditional_percentile": 0.7416666666666667,
+          "percentile_change_pp": -14.066666666666661,
+          "rank": 1,
+          "reference_return": 0.23165635699999998,
+          "unconditional_median": 0.1463749526873772,
+          "unconditional_percentile": 0.8823333333333333
+        },
+        {
+          "conditional_median": 0.14807576831856384,
+          "conditional_percentile": 0.16833333333333333,
+          "percentile_change_pp": -58.166666666666664,
+          "rank": 3,
+          "reference_return": 0.128878735,
+          "unconditional_median": 0.10345793981091776,
+          "unconditional_percentile": 0.75
+        },
+        {
+          "conditional_median": 0.11306529060821402,
+          "conditional_percentile": 0.005,
+          "percentile_change_pp": -68.23333333333333,
+          "rank": 10,
+          "reference_return": 0.08592026300000001,
+          "unconditional_median": 0.0719469835151485,
+          "unconditional_percentile": 0.6873333333333334
+        },
+        {
+          "conditional_median": 0.09773009997648145,
+          "conditional_percentile": 0.03833333333333333,
+          "percentile_change_pp": -74.2,
+          "rank": 19,
+          "reference_return": 0.0804719,
+          "unconditional_median": 0.057873069513867975,
+          "unconditional_percentile": 0.7803333333333333
+        }
+      ],
+      "q_self_comparator": "fixed #19 benchmark; final personal rank need not equal #19",
+      "tournaments": 3000
+    },
+    "declared_n": 1421,
+    "inputs_sha256": {
+      "final-table-ppc.json": "8e45a66141adbafc3272090a9249c34104ef38480fa2b8e1201647b62a9eb041",
+      "ranking_status.json": "6f8cfd6d14d0346429dd6ec545007982299ff2d639cc99e44ce008bcc63d5df1"
+    },
+    "observed_official_points": [
+      {
+        "rank": 1,
+        "return_frac": 0.23165635699999998
+      },
+      {
+        "rank": 2,
+        "return_frac": 0.146242973
+      },
+      {
+        "rank": 3,
+        "return_frac": 0.128878735
+      },
+      {
+        "rank": 13,
+        "return_frac": 0.0804719
+      }
+    ],
+    "plausible_distinct_mixtures_at_n1421": [
+      "defensive_heavy",
+      "balanced_heavy"
+    ],
+    "population_identifiability": "NON_IDENTIFIABLE_FROM_SINGLE_EDITION_AND_TOP_ONLY_RANKS",
+    "simulated_n1421_ppc_by_mixture": {
+      "balanced_heavy": {
+        "conditional_tournaments": 600,
+        "market_top_quintile_cutoff": 0.02578461677035886,
+        "points": [
+          {
+            "conditional_median": 0.213418828742774,
+            "conditional_top_quintile_percentile": 0.63,
+            "observed_return": 0.23165635699999998,
+            "plausible_within_95pct_band": true,
+            "rank": 1,
+            "unconditional_median": 0.17620495211270115,
+            "unconditional_percentile": 0.7776666666666666
+          },
+          {
+            "conditional_median": 0.17260218472988312,
+            "conditional_top_quintile_percentile": 0.125,
+            "observed_return": 0.146242973,
+            "plausible_within_95pct_band": true,
+            "rank": 2,
+            "unconditional_median": 0.1422229190955273,
+            "unconditional_percentile": 0.5416666666666666
+          },
+          {
+            "conditional_median": 0.1568387626911666,
+            "conditional_top_quintile_percentile": 0.07333333333333333,
+            "observed_return": 0.128878735,
+            "plausible_within_95pct_band": true,
+            "rank": 3,
+            "unconditional_median": 0.12665498487372961,
+            "unconditional_percentile": 0.532
+          },
+          {
+            "conditional_median": 0.11380642167808147,
+            "conditional_top_quintile_percentile": 0.0,
+            "observed_return": 0.0804719,
+            "plausible_within_95pct_band": false,
+            "rank": 13,
+            "unconditional_median": 0.08403323307266254,
+            "unconditional_percentile": 0.43333333333333335
+          }
+        ],
+        "tournaments": 3000
+      },
+      "defensive_heavy": {
+        "conditional_tournaments": 600,
+        "market_top_quintile_cutoff": 0.02578461677035886,
+        "points": [
+          {
+            "conditional_median": 0.19969166753136364,
+            "conditional_top_quintile_percentile": 0.6966666666666667,
+            "observed_return": 0.23165635699999998,
+            "plausible_within_95pct_band": true,
+            "rank": 1,
+            "unconditional_median": 0.16528259290936342,
+            "unconditional_percentile": 0.8256666666666667
+          },
+          {
+            "conditional_median": 0.16689242129366905,
+            "conditional_top_quintile_percentile": 0.22,
+            "observed_return": 0.146242973,
+            "plausible_within_95pct_band": true,
+            "rank": 2,
+            "unconditional_median": 0.1327581558315107,
+            "unconditional_percentile": 0.6456666666666667
+          },
+          {
+            "conditional_median": 0.15178259678866457,
+            "conditional_top_quintile_percentile": 0.14333333333333334,
+            "observed_return": 0.128878735,
+            "plausible_within_95pct_band": true,
+            "rank": 3,
+            "unconditional_median": 0.11767346317685765,
+            "unconditional_percentile": 0.6446666666666667
+          },
+          {
+            "conditional_median": 0.10699649199458597,
+            "conditional_top_quintile_percentile": 0.0,
+            "observed_return": 0.0804719,
+            "plausible_within_95pct_band": false,
+            "rank": 13,
+            "unconditional_median": 0.07754593545446228,
+            "unconditional_percentile": 0.5646666666666667
+          }
+        ],
+        "tournaments": 3000
+      },
+      "event_heavy": {
+        "conditional_tournaments": 600,
+        "market_top_quintile_cutoff": 0.02578461677035886,
+        "points": [
+          {
+            "conditional_median": 0.24160909994870505,
+            "conditional_top_quintile_percentile": 0.4033333333333333,
+            "observed_return": 0.23165635699999998,
+            "plausible_within_95pct_band": true,
+            "rank": 1,
+            "unconditional_median": 0.2087368852198006,
+            "unconditional_percentile": 0.627
+          },
+          {
+            "conditional_median": 0.2042415662820511,
+            "conditional_top_quintile_percentile": 0.006666666666666667,
+            "observed_return": 0.146242973,
+            "plausible_within_95pct_band": false,
+            "rank": 2,
+            "unconditional_median": 0.16794674150012384,
+            "unconditional_percentile": 0.29233333333333333
+          },
+          {
+            "conditional_median": 0.18604150662258298,
+            "conditional_top_quintile_percentile": 0.0016666666666666668,
+            "observed_return": 0.128878735,
+            "plausible_within_95pct_band": false,
+            "rank": 3,
+            "unconditional_median": 0.1482941939484967,
+            "unconditional_percentile": 0.27566666666666667
+          },
+          {
+            "conditional_median": 0.13569204181433253,
+            "conditional_top_quintile_percentile": 0.0,
+            "observed_return": 0.0804719,
+            "plausible_within_95pct_band": false,
+            "rank": 13,
+            "unconditional_median": 0.09948467752828513,
+            "unconditional_percentile": 0.23533333333333334
+          }
+        ],
+        "tournaments": 3000
+      },
+      "uniform_prior": {
+        "conditional_tournaments": 600,
+        "market_top_quintile_cutoff": 0.02578461677035886,
+        "points": [
+          {
+            "conditional_median": 0.22619293365640838,
+            "conditional_top_quintile_percentile": 0.53,
+            "observed_return": 0.23165635699999998,
+            "plausible_within_95pct_band": true,
+            "rank": 1,
+            "unconditional_median": 0.1901691572945179,
+            "unconditional_percentile": 0.7223333333333334
+          },
+          {
+            "conditional_median": 0.19083878846109964,
+            "conditional_top_quintile_percentile": 0.05333333333333334,
+            "observed_return": 0.146242973,
+            "plausible_within_95pct_band": true,
+            "rank": 2,
+            "unconditional_median": 0.1531074208896513,
+            "unconditional_percentile": 0.42933333333333334
+          },
+          {
+            "conditional_median": 0.17241396068165582,
+            "conditional_top_quintile_percentile": 0.01,
+            "observed_return": 0.128878735,
+            "plausible_within_95pct_band": false,
+            "rank": 3,
+            "unconditional_median": 0.1354656260351818,
+            "unconditional_percentile": 0.4196666666666667
+          },
+          {
+            "conditional_median": 0.12351841470519363,
+            "conditional_top_quintile_percentile": 0.0,
+            "observed_return": 0.0804719,
+            "plausible_within_95pct_band": false,
+            "rank": 13,
+            "unconditional_median": 0.09074494857390053,
+            "unconditional_percentile": 0.33266666666666667
+          }
+        ],
+        "tournaments": 3000
+      }
+    },
+    "status": "PASS",
+    "uniform_3_over_n": 0.00211118930330753,
+    "vector_availability": "NO_DISPONIBLE_PAGINACION_OCULTA_SIN_EXPORTACION"
+  },
+  "status": "PASS"
+}

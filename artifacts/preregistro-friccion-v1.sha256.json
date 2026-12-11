@@ -1,0 +1,10 @@
+{
+  "protocol": "FRICTION_EXECUTION_V1",
+  "document": "docs/PREREGISTRO_FRICCION_EJECUCION_V1.md",
+  "sha256": "b5cbbfd261bbe930966e5e149d318a3ad18d75dfdb59f957148c617e85e09915",
+  "size_bytes": 8107,
+  "sealed_utc": "2026-11-17T17:37:00Z",
+  "test_cutoff_after": "2026-11-12",
+  "test_date": "2026-11-13",
+  "test_inspected": false
+}

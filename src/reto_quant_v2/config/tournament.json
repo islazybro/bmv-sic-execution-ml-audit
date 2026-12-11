@@ -1,0 +1,46 @@
+{
+  "version": "2026-template-v2.1.5",
+  "capital_mxn": "1000000.00",
+  "min_distinct_equities": 5,
+  "max_single_issuer": "0.50",
+  "short_selling_allowed": false,
+  "commission_rate": "0.0010",
+  "vat_rate": "0.16",
+  "observed_commission_iva_bps": "11.6033",
+  "cash_dividends_reproduced": false,
+  "splits_reproduced": true,
+  "manual_order_entry_only": true,
+  "rules_verified_for_edition": false,
+  "policy_c": "PENDING_NO_0_10",
+  "fee_bps": {
+    "Local": "15.9223",
+    "SIC": "96.2876"
+  },
+  "sic_max_spread_bps": "25",
+  "core_min": "0.98",
+  "cash_max": "0.02",
+  "profiles": {
+    "codo_eficiente": {
+      "budgets": [
+        0.08
+      ],
+      "ruin": 0.015
+    },
+    "competitivo_concentrado": {
+      "budgets": [
+        0.1,
+        0.12
+      ],
+      "ruin": 0.035
+    }
+  },
+  "nu": 4,
+  "horizon": 25,
+  "seed": 20261115,
+  "risk_window": 120,
+  "ml_min_window": 504,
+  "fixture_ml_min_window": 100,
+  "min_trials": 256,
+  "friction_max_probability": 0.65,
+  "friction_min_samples": 60
+}
